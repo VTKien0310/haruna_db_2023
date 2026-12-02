@@ -1,0 +1,32 @@
+{
+  "messages": {
+    "uploadConfirm": "{count} 件のファイルをアップロードしますか?",
+    "uploadFailed": "{name} をアップロードできませんでした",
+    "thumbnailSignedUrlFailed": "{path} のサムネイル用署名付き URL を作成できませんでした",
+    "thumbnailUploadFailed": "サムネイル {name} をアップロードできませんでした",
+    "thumbnailCreateFailed": "{name} のサムネイルを作成できませんでした",
+    "mediaRecordCreateFailed": "{name} のレコードを作成できませんでした",
+    "downloadFailed": "メディア {id} をダウンロードできませんでした",
+    "uploaderFetchFailed": "メディア {id} のアップロード者を取得できませんでした",
+    "signedUrlFailed": "{path} の署名付き URL を作成できませんでした",
+    "resizedListFailed": "メディア {id} のリサイズ済み画像一覧を取得できませんでした",
+    "mediaFetchFailed": "メディア {id} を取得できませんでした",
+    "mediaNotFound": "メディア {id} が見つかりません",
+    "deleteConfirm": "このファイルを削除しますか?",
+    "deleteFailed": "メディア {id} を削除できませんでした",
+    "fetchMediaFailed": "メディアを取得できませんでした",
+    "countTotalFailed": "メディア総数をカウントできませんでした",
+    "countUserUploadsFailed": "あなたのアップロード件数をカウントできませんでした",
+    "countNewUploadsFailed": "新規アップロード件数をカウントできませんでした"
+  },
+  "elements": {
+    "galleryMediaRegionLabel": "ギャラリーメディア",
+    "uploadButton": "アップロード",
+    "uploadAddButtonText": "追加",
+    "uploadDropZoneText": "ファイルを追加またはここにドロップ",
+    "uploadedMediaAlt": "アップロード済みメディア",
+    "mediaDetailBy": "投稿者: {name}",
+    "mediaDetailUploaded": "アップロード日: {date}",
+    "mediaDetailSize": "サイズ {size}"
+  }
+}

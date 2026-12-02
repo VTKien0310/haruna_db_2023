@@ -1,0 +1,37 @@
+{
+  "messages": {
+    "linkCopied": "リンクをクリップボードにコピーしました",
+    "createDirectoryFailed": "ディレクトリを作成できませんでした",
+    "createLinkFailed": "リンクを作成できませんでした",
+    "deleteRecordFailed": "ブックマーク {id} を削除できませんでした",
+    "deletedSuccessfully": "{name} を削除しました",
+    "deleteDirectoryConfirm": "このディレクトリを削除しますか?",
+    "deleteDirectoryHasChildren": "このディレクトリにはまだ項目があるため削除できません",
+    "deleteLinkConfirm": "このリンクを削除しますか?",
+    "fetchLevelOneFailed": "最上位のブックマークを読み込めませんでした",
+    "fetchChildrenFailed": "{id} の内容を読み込めませんでした",
+    "countLinksFailed": "ブックマークのリンク数をカウントできませんでした",
+    "countDirectoriesFailed": "ブックマークのディレクトリ数をカウントできませんでした",
+    "updateFailed": "ブックマーク {id} を更新できませんでした",
+    "fetchRecordFailed": "ブックマーク {id} を読み込めませんでした",
+    "recordNotFound": "ブックマーク {id} が見つかりません",
+    "linkNameRequired": "リンク名を入力してください",
+    "linkNameMaxLength": "リンク名は30文字以下です",
+    "urlInvalid": "有効な URL を入力してください",
+    "directoryNameRequired": "ディレクトリ名を入力してください",
+    "directoryNameMaxLength": "ディレクトリ名は30文字以下です"
+  },
+  "elements": {
+    "createLinkTitle": "新しいリンクを作成",
+    "createDirectoryTitle": "新しいディレクトリを作成",
+    "updateLinkTitle": "リンクを更新",
+    "updateDirectoryTitle": "ディレクトリを更新",
+    "createButton": "作成",
+    "updateButton": "更新",
+    "cancelButton": "キャンセル",
+    "nameLabel": "名前",
+    "urlLabel": "URL",
+    "descriptionLabel": "説明",
+    "fetchingData": "読み込み中…"
+  }
+}

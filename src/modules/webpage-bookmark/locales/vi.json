@@ -1,0 +1,37 @@
+{
+  "messages": {
+    "linkCopied": "Đã sao chép liên kết vào bộ nhớ tạm",
+    "createDirectoryFailed": "Không thể tạo thư mục",
+    "createLinkFailed": "Không thể tạo liên kết",
+    "deleteRecordFailed": "Không thể xoá dấu trang {id}",
+    "deletedSuccessfully": "Đã xoá {name}",
+    "deleteDirectoryConfirm": "Xoá thư mục này?",
+    "deleteDirectoryHasChildren": "Không thể xoá thư mục này vì vẫn còn mục bên trong",
+    "deleteLinkConfirm": "Xoá liên kết này?",
+    "fetchLevelOneFailed": "Không thể tải các dấu trang cấp cao nhất",
+    "fetchChildrenFailed": "Không thể tải nội dung của {id}",
+    "countLinksFailed": "Không thể đếm các liên kết dấu trang",
+    "countDirectoriesFailed": "Không thể đếm các thư mục dấu trang",
+    "updateFailed": "Không thể cập nhật dấu trang {id}",
+    "fetchRecordFailed": "Không thể tải dấu trang {id}",
+    "recordNotFound": "Không tìm thấy dấu trang {id}",
+    "linkNameRequired": "Hãy nhập tên liên kết",
+    "linkNameMaxLength": "Tên liên kết tối đa 30 ký tự",
+    "urlInvalid": "Hãy nhập một URL hợp lệ",
+    "directoryNameRequired": "Hãy nhập tên thư mục",
+    "directoryNameMaxLength": "Tên thư mục tối đa 30 ký tự"
+  },
+  "elements": {
+    "createLinkTitle": "Tạo liên kết mới",
+    "createDirectoryTitle": "Tạo thư mục mới",
+    "updateLinkTitle": "Cập nhật liên kết",
+    "updateDirectoryTitle": "Cập nhật thư mục",
+    "createButton": "Tạo",
+    "updateButton": "Cập nhật",
+    "cancelButton": "Huỷ",
+    "nameLabel": "Tên",
+    "urlLabel": "URL",
+    "descriptionLabel": "Mô tả",
+    "fetchingData": "Đang tải…"
+  }
+}
