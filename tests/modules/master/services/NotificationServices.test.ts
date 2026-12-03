@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ToastService } from "@/modules/master/services/ToastService";
 import { ModalService } from "@/modules/master/services/ModalService";
+import type { HModalOptions } from "@/libs/ui";
 
 const ui = vi.hoisted(() => ({
   init: vi.fn(),
@@ -25,5 +26,17 @@ describe("Notification services", () => {
       await new ModalService({ confirm: ui.confirm }).confirm("Proceed?"),
     ).toBe(true);
     expect(ui.confirm).toHaveBeenCalledWith("Proceed?");
+  });
+  it("forwards HModalOptions to the underlying notification", async () => {
+    const options: HModalOptions = {
+      message: "Apply?",
+      title: "Change language?",
+      okText: "Apply",
+      cancelText: "Cancel",
+    };
+    expect(
+      await new ModalService({ confirm: ui.confirm }).confirm(options),
+    ).toBe(true);
+    expect(ui.confirm).toHaveBeenCalledWith(options);
   });
 });

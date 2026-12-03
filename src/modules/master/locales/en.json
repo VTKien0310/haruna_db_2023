@@ -1,6 +1,7 @@
 {
   "messages": {
     "themeSaveFailed": "Theme applied, but it couldn't be saved on this device.",
+    "languageSaveFailed": "Language applied, but it couldn't be saved on this device.",
     "pwaUpdateBody": "A new version of the app is available. Please restart the app to apply the update.",
     "noTranslationHistory": "No translation history yet"
   },
@@ -15,6 +16,14 @@
     "appearanceTitle": "Appearance",
     "themeLabel": "Theme",
     "themeDeviceDescription": "Saved on this device.",
+    "languageTitle": "Language",
+    "languageLabel": "App language",
+    "languageDeviceDescription": "Saved on this device.",
+    "languageApplyButton": "Apply language",
+    "languageChangeConfirmTitle": "Change language?",
+    "languageChangeConfirmMessage": "The app will be displayed in {language}. You can change it again later.",
+    "languageChangeConfirmOk": "Apply",
+    "languageChangeConfirmCancel": "Cancel",
     "pwaUpdateTitle": "Update available",
     "pwaUpdateRestart": "Restart app",
     "bookmarkStatsTitle": "Bookmark statistics",
@@ -32,5 +41,10 @@
     "chartDirectoriesLabel": "Directories",
     "notFoundImageAlt": "404 image from HTTP Cat",
     "badRequestImageAlt": "400 image from HTTP Cat"
+  },
+  "languageNames": {
+    "en": "English",
+    "vi": "Vietnamese",
+    "ja": "Japanese"
   }
 }

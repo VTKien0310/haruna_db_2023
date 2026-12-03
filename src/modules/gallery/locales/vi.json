@@ -1,0 +1,32 @@
+{
+  "messages": {
+    "uploadConfirm": "Tải lên {count} tệp?",
+    "uploadFailed": "Không thể tải lên {name}",
+    "thumbnailSignedUrlFailed": "Không thể tạo URL có chữ ký cho {path} để tạo hình thu nhỏ",
+    "thumbnailUploadFailed": "Không thể tải lên hình thu nhỏ {name}",
+    "thumbnailCreateFailed": "Không thể tạo hình thu nhỏ cho {name}",
+    "mediaRecordCreateFailed": "Không thể tạo bản ghi cho {name}",
+    "downloadFailed": "Không thể tải media {id}",
+    "uploaderFetchFailed": "Không thể tải người tải lên media {id}",
+    "signedUrlFailed": "Không thể tạo URL có chữ ký cho {path}",
+    "resizedListFailed": "Không thể liệt kê hình đã thay đổi kích thước của media {id}",
+    "mediaFetchFailed": "Không thể tải media {id}",
+    "mediaNotFound": "Không tìm thấy media {id}",
+    "deleteConfirm": "Xoá tệp này?",
+    "deleteFailed": "Không thể xoá media {id}",
+    "fetchMediaFailed": "Không thể tải media",
+    "countTotalFailed": "Không thể đếm tổng media",
+    "countUserUploadsFailed": "Không thể đếm số lượt tải lên của bạn",
+    "countNewUploadsFailed": "Không thể đếm số lượt tải lên mới"
+  },
+  "elements": {
+    "galleryMediaRegionLabel": "Media thư viện",
+    "uploadButton": "Tải lên",
+    "uploadAddButtonText": "Thêm",
+    "uploadDropZoneText": "Thêm tệp hoặc kéo thả tại đây",
+    "uploadedMediaAlt": "Media đã tải lên",
+    "mediaDetailBy": "Bởi {name}",
+    "mediaDetailUploaded": "Đã tải lên {date}",
+    "mediaDetailSize": "Kích thước {size}"
+  }
+}

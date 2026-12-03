@@ -1,12 +1,17 @@
 import en from "./en.json";
+import vi from "./vi.json";
+import ja from "./ja.json";
 import {
   createLocaleResolver,
   type LocaleKeyOf,
   type SameLocaleShape,
 } from "@/libs/locales/LocaleResolver";
+import { useLocaleStore } from "@/modules/master/stores/LocaleStore";
 
 export const translationLocales = {
   en,
+  vi,
+  ja,
 } as const satisfies Record<string, SameLocaleShape<typeof en>>;
 
 export type TranslationLocale = keyof typeof translationLocales;
@@ -15,4 +20,7 @@ export type TranslationMessageKey = LocaleKeyOf<typeof en>;
 export const t = createLocaleResolver<TranslationMessageKey, TranslationLocale>(
   translationLocales,
   "en",
+  {
+    getActiveLocale: () => useLocaleStore().languageId as TranslationLocale,
+  },
 );

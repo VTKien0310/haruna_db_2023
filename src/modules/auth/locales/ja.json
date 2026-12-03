@@ -1,0 +1,34 @@
+{
+  "messages": {
+    "resetEmailSent": "そのメールアドレスのアカウントが存在する場合、再設定リンクを送信しました。",
+    "resetEmailFailed": "再設定メールを送信できませんでした",
+    "passwordUpdated": "パスワードを更新しました",
+    "passwordUpdateFailed": "パスワードを更新できませんでした",
+    "loginFailed": "ログインできませんでした",
+    "logoutFailed": "ログアウトできませんでした",
+    "fetchProfileFailed": "プロフィールを読み込めませんでした",
+    "fetchSpecialPermissionsFailed": "権限を読み込めませんでした",
+    "updateProfileFailed": "プロフィールを更新できませんでした",
+    "updatePasswordFailed": "パスワードを更新できませんでした"
+  },
+  "elements": {
+    "emailLabel": "メールアドレス",
+    "passwordLabel": "パスワード",
+    "loginButton": "ログイン",
+    "forgotPasswordLink": "パスワードをお忘れですか？",
+    "forgotPasswordTitle": "パスワードを忘れた場合",
+    "sendResetLinkButton": "再設定リンクを送信",
+    "resetPasswordTitle": "パスワードの再設定",
+    "newPasswordLabel": "新しいパスワード",
+    "newPasswordPlaceholder": "8文字以上で、大文字・小文字・数字・記号をそれぞれ1文字以上含めてください",
+    "confirmPasswordLabel": "パスワード(確認)",
+    "updatePasswordButton": "パスワードを更新",
+    "resetLinkInvalid": "この再設定リンクは無効か、有効期限が切れています。",
+    "requestNewLinkButton": "新しいリンクを要求",
+    "displayNameLabel": "表示名",
+    "birthDateLabel": "生年月日",
+    "workStartDateLabel": "勤務開始日",
+    "workStartDateInfo": "勤務開始日は、各年の休暇バンクの勤続残高を計算するために使用されます。",
+    "profilePasswordPlaceholder": "現在のパスワードを維持する場合は空欄にしてください"
+  }
+}
