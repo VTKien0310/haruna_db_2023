@@ -1,0 +1,24 @@
+{
+  "messages": {
+    "themeSaveFailed": "テーマを適用しましたが、この端末には保存できませんでした。",
+    "languageSaveFailed": "言語を適用しましたが、この端末には保存できませんでした。"
+  },
+  "elements": {
+    "appearanceTitle": "外観",
+    "themeLabel": "テーマ",
+    "themeDeviceDescription": "この端末に保存されます。",
+    "languageTitle": "言語",
+    "languageLabel": "表示言語",
+    "languageDeviceDescription": "この端末に保存されます。",
+    "languageApplyButton": "言語を適用",
+    "languageChangeConfirmTitle": "言語を変更しますか?",
+    "languageChangeConfirmMessage": "アプリは{language}で表示されます。後でいつでも変更できます。",
+    "languageChangeConfirmOk": "適用",
+    "languageChangeConfirmCancel": "キャンセル"
+  },
+  "languageNames": {
+    "en": "英語",
+    "vi": "ベトナム語",
+    "ja": "日本語"
+  }
+}

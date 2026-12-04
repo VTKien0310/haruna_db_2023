@@ -1,0 +1,24 @@
+{
+  "messages": {
+    "themeSaveFailed": "Theme applied, but it couldn't be saved on this device.",
+    "languageSaveFailed": "Language applied, but it couldn't be saved on this device."
+  },
+  "elements": {
+    "appearanceTitle": "Appearance",
+    "themeLabel": "Theme",
+    "themeDeviceDescription": "Saved on this device.",
+    "languageTitle": "Language",
+    "languageLabel": "App language",
+    "languageDeviceDescription": "Saved on this device.",
+    "languageApplyButton": "Apply language",
+    "languageChangeConfirmTitle": "Change language?",
+    "languageChangeConfirmMessage": "The app will be displayed in {language}. You can change it again later.",
+    "languageChangeConfirmOk": "Apply",
+    "languageChangeConfirmCancel": "Cancel"
+  },
+  "languageNames": {
+    "en": "English",
+    "vi": "Vietnamese",
+    "ja": "Japanese"
+  }
+}

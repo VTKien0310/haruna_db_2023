@@ -1,0 +1,34 @@
+{
+  "messages": {
+    "resetEmailSent": "Nếu tài khoản cho email này tồn tại, một liên kết đặt lại đã được gửi.",
+    "resetEmailFailed": "Không thể gửi email đặt lại",
+    "passwordUpdated": "Đã cập nhật mật khẩu",
+    "passwordUpdateFailed": "Không thể cập nhật mật khẩu",
+    "loginFailed": "Không thể đăng nhập",
+    "logoutFailed": "Không thể đăng xuất",
+    "fetchProfileFailed": "Không thể tải hồ sơ của bạn",
+    "fetchSpecialPermissionsFailed": "Không thể tải quyền của bạn",
+    "updateProfileFailed": "Không thể cập nhật hồ sơ của bạn",
+    "updatePasswordFailed": "Không thể cập nhật mật khẩu"
+  },
+  "elements": {
+    "emailLabel": "Email",
+    "passwordLabel": "Mật khẩu",
+    "loginButton": "Đăng nhập",
+    "forgotPasswordLink": "Quên mật khẩu?",
+    "forgotPasswordTitle": "Quên mật khẩu",
+    "sendResetLinkButton": "Gửi liên kết đặt lại",
+    "resetPasswordTitle": "Đặt lại mật khẩu",
+    "newPasswordLabel": "Mật khẩu mới",
+    "newPasswordPlaceholder": "Ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường, một số và một ký tự đặc biệt",
+    "confirmPasswordLabel": "Xác nhận mật khẩu",
+    "updatePasswordButton": "Cập nhật mật khẩu",
+    "resetLinkInvalid": "Liên kết đặt lại này không hợp lệ hoặc đã hết hạn.",
+    "requestNewLinkButton": "Yêu cầu liên kết mới",
+    "displayNameLabel": "Tên hiển thị",
+    "birthDateLabel": "Ngày sinh",
+    "workStartDateLabel": "Ngày bắt đầu làm việc",
+    "workStartDateInfo": "Ngày bắt đầu làm việc được dùng để tính số dư thâm niên của mỗi ngân hàng nghỉ phép năm.",
+    "profilePasswordPlaceholder": "Để trống để giữ mật khẩu hiện tại"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "messages": {
+    "loadLanguagesFailed": "Không thể tải các ngôn ngữ được hỗ trợ",
+    "translateFailed": "Không thể dịch văn bản",
+    "fetchHistoriesFailed": "Không thể tải lịch sử dịch",
+    "copied": "Đã sao chép vào bộ nhớ tạm",
+    "noTranslationHistory": "Chưa có lịch sử dịch"
+  },
+  "elements": {
+    "translateButton": "Dịch",
+    "swapButton": "Hoán đổi",
+    "clearButton": "Xoá",
+    "resetButton": "Đặt lại",
+    "sourceLanguageLabel": "Ngôn ngữ nguồn",
+    "targetLanguageLabel": "Ngôn ngữ đích",
+    "sourceTextTitle": "Văn bản nguồn",
+    "sourceTextPlaceholder": "Nhập văn bản để dịch…",
+    "translationTitle": "Bản dịch",
+    "translationPlaceholder": "Bản dịch sẽ xuất hiện ở đây",
+    "copyTranslationLabel": "Sao chép bản dịch",
+    "historyTitle": "Lịch sử"
+  }
+}

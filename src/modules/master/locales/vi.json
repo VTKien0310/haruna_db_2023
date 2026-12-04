@@ -1,0 +1,32 @@
+{
+  "messages": {
+    "pwaUpdateBody": "Đã có phiên bản mới của ứng dụng. Vui lòng khởi động lại ứng dụng để áp dụng bản cập nhật.",
+    "noTranslationHistory": "Chưa có lịch sử dịch"
+  },
+  "elements": {
+    "navHome": "Trang chủ",
+    "navGallery": "Thư viện",
+    "navTranslation": "Dịch thuật",
+    "navBookmarks": "Dấu trang",
+    "navProfile": "Hồ sơ",
+    "goToHomeLabel": "Về trang chủ",
+    "openNavigationLabel": "Mở điều hướng",
+    "pwaUpdateTitle": "Đã có bản cập nhật",
+    "pwaUpdateRestart": "Khởi động lại ứng dụng",
+    "bookmarkStatsTitle": "Thống kê dấu trang",
+    "bookmarkLinkCountLabel": "Số liên kết:",
+    "bookmarkDirectoryCountLabel": "Số thư mục:",
+    "bookmarkDeepestLevelLabel": "Cấp sâu nhất:",
+    "bookmarkBreakdownTitle": "Phân bố dấu trang web",
+    "latestUploadDateTitle": "Ngày tải lên gần nhất",
+    "newUploadsTitle": "Mới tải lên (7 ngày)",
+    "totalMediaTitle": "Tổng số media",
+    "yourUploadsTitle": "Bạn đã tải lên",
+    "uploadShareTitle": "Tỷ lệ đóng góp của bạn",
+    "latestTranslationsTitle": "Bản dịch gần đây",
+    "chartLinksLabel": "Liên kết",
+    "chartDirectoriesLabel": "Thư mục",
+    "notFoundImageAlt": "Hình 404 từ HTTP Cat",
+    "badRequestImageAlt": "Hình 400 từ HTTP Cat"
+  }
+}

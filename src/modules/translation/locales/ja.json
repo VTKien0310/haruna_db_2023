@@ -1,0 +1,23 @@
+{
+  "messages": {
+    "loadLanguagesFailed": "対応言語を読み込めませんでした",
+    "translateFailed": "テキストを翻訳できませんでした",
+    "fetchHistoriesFailed": "翻訳履歴を読み込めませんでした",
+    "copied": "クリップボードにコピーしました",
+    "noTranslationHistory": "翻訳履歴はまだありません"
+  },
+  "elements": {
+    "translateButton": "翻訳",
+    "swapButton": "入れ替え",
+    "clearButton": "クリア",
+    "resetButton": "リセット",
+    "sourceLanguageLabel": "翻訳元言語",
+    "targetLanguageLabel": "翻訳先言語",
+    "sourceTextTitle": "原文",
+    "sourceTextPlaceholder": "翻訳するテキストを入力…",
+    "translationTitle": "翻訳",
+    "translationPlaceholder": "翻訳結果がここに表示されます",
+    "copyTranslationLabel": "翻訳をコピー",
+    "historyTitle": "履歴"
+  }
+}

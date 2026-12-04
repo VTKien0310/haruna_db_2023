@@ -26,6 +26,15 @@ export type SameLocaleShape<T> = {
 
 export type LocaleParams = Record<string, string | number>;
 
+/**
+ * Optional runtime hook that supplies the active locale for each `t()` call.
+ * Implementations typically read from a reactive Pinia ref so templates
+ * re-render when the user changes language.
+ */
+export interface LocaleRuntime<Locale extends string> {
+  getActiveLocale(): Locale;
+}
+
 function resolvePath(
   node: LocaleSection,
   dotPath: string,
@@ -44,17 +53,27 @@ function resolvePath(
  * Builds a typed `t()` for one module's locale map. Unresolvable keys fall
  * back to returning the key itself so a missing translation is visible in UI
  * instead of crashing rendering.
+ *
+ * Resolution order:
+ * 1. explicit `locale` argument (always wins, even with a runtime);
+ * 2. `runtime.getActiveLocale()` when provided;
+ * 3. `defaultLocale`.
+ *
+ * Reading the active locale from `runtime` inside the call keeps Vue's
+ * reactivity engaged so templates re-render on locale changes.
  */
 export function createLocaleResolver<Key extends string, Locale extends string>(
   locales: Record<Locale, LocaleSection>,
   defaultLocale: Locale,
+  runtime?: LocaleRuntime<Locale>,
 ) {
   return function t(
-    key: Key,
+    key: string,
     params: LocaleParams = {},
-    locale: Locale = defaultLocale,
+    locale?: Locale,
   ): string {
-    const message = resolvePath(locales[locale], key) ?? key;
+    const active = locale ?? runtime?.getActiveLocale() ?? defaultLocale;
+    const message = resolvePath(locales[active], key) ?? key;
     return Object.entries(params).reduce<string>(
       (resolved, [name, value]) =>
         resolved.replaceAll(`{${name}}`, String(value)),

@@ -1,6 +1,5 @@
 {
   "messages": {
-    "themeSaveFailed": "Theme applied, but it couldn't be saved on this device.",
     "pwaUpdateBody": "A new version of the app is available. Please restart the app to apply the update.",
     "noTranslationHistory": "No translation history yet"
   },
@@ -12,9 +11,6 @@
     "navProfile": "Profile",
     "goToHomeLabel": "Go to home",
     "openNavigationLabel": "Open navigation",
-    "appearanceTitle": "Appearance",
-    "themeLabel": "Theme",
-    "themeDeviceDescription": "Saved on this device.",
     "pwaUpdateTitle": "Update available",
     "pwaUpdateRestart": "Restart app",
     "bookmarkStatsTitle": "Bookmark statistics",
