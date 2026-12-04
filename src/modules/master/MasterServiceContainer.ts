@@ -5,7 +5,6 @@ import { PwaUpdateService } from "@/modules/master/services/PwaUpdateService";
 import router from "@/router";
 import { useHarunaUiService } from "@/libs/ui";
 import { ThemeService } from "@/modules/master/services/ThemeService";
-import { LocaleService } from "@/modules/master/services/LocaleService";
 
 const useToastService = () => new ToastService(useHarunaUiService());
 
@@ -26,22 +25,10 @@ const useThemeService = () => {
   );
 };
 
-const useLocaleService = () => {
-  const ui = useHarunaUiService();
-  return new LocaleService(
-    document,
-    () => window.localStorage,
-    (message) => {
-      ui.toast({ message, color: "error" });
-    },
-  );
-};
-
 export {
   useToastService,
   useModalService,
   useMasterNavigationService,
   usePwaUpdateService,
   useThemeService,
-  useLocaleService,
 };

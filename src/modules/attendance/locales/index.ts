@@ -5,7 +5,7 @@ import {
   createLocaleResolver,
   type LocaleKeyOf,
 } from "@/libs/locales/LocaleResolver";
-import { useLocaleStore } from "@/modules/master/stores/LocaleStore";
+import { useLocaleStore } from "@/modules/localization/stores/LocaleStore";
 
 export const t = createLocaleResolver<
   LocaleKeyOf<typeof en>,

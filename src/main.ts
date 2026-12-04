@@ -8,7 +8,7 @@ import App from "./App.vue";
 import router from "./router";
 import { createHarunaUI } from "@/libs/ui";
 import { ThemeService } from "@/modules/master/services/ThemeService";
-import { LocaleService } from "@/modules/master/services/LocaleService";
+import { LocaleService } from "@/modules/localization/services/LocaleService";
 import { useHarunaUiService } from "@/libs/ui";
 
 import dayjs from "dayjs";

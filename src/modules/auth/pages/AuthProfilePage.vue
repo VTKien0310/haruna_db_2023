@@ -11,7 +11,7 @@ import {
 import { HButton, HForm, HInput } from "@/libs/ui";
 import { t } from "@/modules/auth/locales";
 import ThemeSelector from "@/modules/master/components/ThemeSelector.vue";
-import LanguageSelector from "@/modules/master/components/LanguageSelector.vue";
+import LanguageSelector from "@/modules/localization/components/LanguageSelector.vue";
 
 const authenticationService = useAuthenticationService();
 const profileService = useProfileService();

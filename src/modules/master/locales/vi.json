@@ -1,7 +1,5 @@
 {
   "messages": {
-    "themeSaveFailed": "Giao diện đã được áp dụng nhưng không thể lưu trên thiết bị này.",
-    "languageSaveFailed": "Ngôn ngữ đã được áp dụng nhưng không thể lưu trên thiết bị này.",
     "pwaUpdateBody": "Đã có phiên bản mới của ứng dụng. Vui lòng khởi động lại ứng dụng để áp dụng bản cập nhật.",
     "noTranslationHistory": "Chưa có lịch sử dịch"
   },
@@ -13,17 +11,6 @@
     "navProfile": "Hồ sơ",
     "goToHomeLabel": "Về trang chủ",
     "openNavigationLabel": "Mở điều hướng",
-    "appearanceTitle": "Giao diện",
-    "themeLabel": "Chủ đề",
-    "themeDeviceDescription": "Được lưu trên thiết bị này.",
-    "languageTitle": "Ngôn ngữ",
-    "languageLabel": "Ngôn ngữ ứng dụng",
-    "languageDeviceDescription": "Được lưu trên thiết bị này.",
-    "languageApplyButton": "Áp dụng ngôn ngữ",
-    "languageChangeConfirmTitle": "Đổi ngôn ngữ?",
-    "languageChangeConfirmMessage": "Ứng dụng sẽ được hiển thị bằng {language}. Bạn có thể đổi lại sau.",
-    "languageChangeConfirmOk": "Áp dụng",
-    "languageChangeConfirmCancel": "Huỷ",
     "pwaUpdateTitle": "Đã có bản cập nhật",
     "pwaUpdateRestart": "Khởi động lại ứng dụng",
     "bookmarkStatsTitle": "Thống kê dấu trang",
@@ -41,10 +28,5 @@
     "chartDirectoriesLabel": "Thư mục",
     "notFoundImageAlt": "Hình 404 từ HTTP Cat",
     "badRequestImageAlt": "Hình 400 từ HTTP Cat"
-  },
-  "languageNames": {
-    "en": "Tiếng Anh",
-    "vi": "Tiếng Việt",
-    "ja": "Tiếng Nhật"
   }
 }

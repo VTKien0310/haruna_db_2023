@@ -8,18 +8,19 @@ import {
 } from "@/modules/master/ThemeEntities";
 import { useThemeStore } from "@/modules/master/stores/ThemeStore";
 import {
-  useLocaleService,
   useModalService,
   useThemeService,
 } from "@/modules/master/MasterServiceContainer";
+import { useLocaleService } from "@/modules/localization/LocalizationServiceContainer";
 import { appMountOptions } from "../../../support/mountApp";
 import { t as masterT } from "@/modules/master/locales";
+import { t as localizationT } from "@/modules/localization/locales";
 import { t as authT } from "@/modules/auth/locales";
 import { useAuthStore } from "@/modules/auth/stores/AuthStore";
-import { useLocaleStore } from "@/modules/master/stores/LocaleStore";
+import { useLocaleStore } from "@/modules/localization/stores/LocaleStore";
 import { makeProfile } from "../../../factories/Records";
-import { LocaleService } from "@/modules/master/services/LocaleService";
-import { LOCALE_STORAGE_KEY } from "@/modules/master/LocaleEntities";
+import { LocaleService } from "@/modules/localization/services/LocaleService";
+import { LOCALE_STORAGE_KEY } from "@/modules/localization/LocaleEntities";
 import { ModalService } from "@/modules/master/services/ModalService";
 import type { HNotifications } from "@/libs/ui";
 
@@ -45,8 +46,10 @@ vi.mock("@/modules/gallery/GalleryServiceContainer", () => ({
 }));
 vi.mock("@/modules/master/MasterServiceContainer", () => ({
   useThemeService: vi.fn(),
-  useLocaleService: vi.fn(),
   useModalService: vi.fn(),
+}));
+vi.mock("@/modules/localization/LocalizationServiceContainer", () => ({
+  useLocaleService: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -92,14 +95,14 @@ describe("AuthProfilePage appearance", () => {
       await flushPromises();
       const control = wrapper.get('[role="combobox"]');
       expect(control.attributes("aria-label")).toBe(
-        masterT("elements.themeLabel"),
+        localizationT("elements.themeLabel"),
       );
       expect(control.attributes("aria-describedby")).toBe(
         "theme-device-description",
       );
       expect(control.element.closest("form")).toBeNull();
       expect(wrapper.text()).toContain(
-        masterT("elements.themeDeviceDescription"),
+        localizationT("elements.themeDeviceDescription"),
       );
       await control.trigger("keydown", { key: "Enter" });
       const options = document.querySelectorAll('[role="option"]');
@@ -151,7 +154,7 @@ describe("AuthProfilePage language", () => {
     return wrapper
       .findAll("button")
       .find((button) =>
-        button.text().includes(masterT("elements.languageApplyButton")),
+        button.text().includes(localizationT("elements.languageApplyButton")),
       )!;
   }
 
@@ -167,14 +170,14 @@ describe("AuthProfilePage language", () => {
       expect(labels.length).toBeGreaterThanOrEqual(2);
       const language = lastCombobox(wrapper);
       expect(language.attributes("aria-label")).toBe(
-        masterT("elements.languageLabel"),
+        localizationT("elements.languageLabel"),
       );
       expect(language.attributes("aria-describedby")).toBe(
         "language-device-description",
       );
       expect(language.element.closest("form")).toBeNull();
       expect(wrapper.text()).toContain(
-        masterT("elements.languageDeviceDescription"),
+        localizationT("elements.languageDeviceDescription"),
       );
       expect((language.element as HTMLInputElement).value).toBe("English");
       expect(findApplyButton(wrapper).attributes("disabled")).toBeDefined();

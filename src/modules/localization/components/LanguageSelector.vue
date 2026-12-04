@@ -7,8 +7,9 @@ import {
   isLanguageId,
 } from "../LocaleEntities";
 import { useLocaleStore } from "../stores/LocaleStore";
-import { useLocaleService, useModalService } from "../MasterServiceContainer";
-import { t, type MasterLocale } from "../locales";
+import { useLocaleService } from "../LocalizationServiceContainer";
+import { useModalService } from "@/modules/master/MasterServiceContainer";
+import { t, type LocalizationLocale } from "../locales";
 
 const localeStore = useLocaleStore();
 const localeService = useLocaleService();
@@ -27,13 +28,13 @@ const hasUnsavedSelection = computed(
   (): boolean => pendingLanguageId.value !== localeStore.languageId,
 );
 
-function renderFor(locale: MasterLocale | LanguageId) {
-  const target: MasterLocale = isLanguageId(locale) ? locale : "en";
+function renderFor(locale: LocalizationLocale | LanguageId) {
+  const target: LocalizationLocale = isLanguageId(locale) ? locale : "en";
   return (key: string, params: Record<string, string> = {}): string =>
     t(key, params, target);
 }
 
-function findLabel(locale: MasterLocale): string {
+function findLabel(locale: LocalizationLocale): string {
   return (
     LANGUAGE_OPTIONS.find((option) => option.id === locale)?.label ??
     (locale as string)

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LocaleService } from "@/modules/master/services/LocaleService";
+import { LocaleService } from "@/modules/localization/services/LocaleService";
 import {
   LANGUAGE_OPTIONS,
   LOCALE_STORAGE_KEY,
-} from "@/modules/master/LocaleEntities";
-import { useLocaleStore } from "@/modules/master/stores/LocaleStore";
-import { t } from "@/modules/master/locales";
+} from "@/modules/localization/LocaleEntities";
+import { useLocaleStore } from "@/modules/localization/stores/LocaleStore";
+import { t } from "@/modules/localization/locales";
 
 afterEach(() => {
   document.documentElement.removeAttribute("lang");

@@ -1,0 +1,24 @@
+{
+  "messages": {
+    "themeSaveFailed": "Giao diện đã được áp dụng nhưng không thể lưu trên thiết bị này.",
+    "languageSaveFailed": "Ngôn ngữ đã được áp dụng nhưng không thể lưu trên thiết bị này."
+  },
+  "elements": {
+    "appearanceTitle": "Giao diện",
+    "themeLabel": "Chủ đề",
+    "themeDeviceDescription": "Được lưu trên thiết bị này.",
+    "languageTitle": "Ngôn ngữ",
+    "languageLabel": "Ngôn ngữ ứng dụng",
+    "languageDeviceDescription": "Được lưu trên thiết bị này.",
+    "languageApplyButton": "Áp dụng ngôn ngữ",
+    "languageChangeConfirmTitle": "Đổi ngôn ngữ?",
+    "languageChangeConfirmMessage": "Ứng dụng sẽ được hiển thị bằng {language}. Bạn có thể đổi lại sau.",
+    "languageChangeConfirmOk": "Áp dụng",
+    "languageChangeConfirmCancel": "Huỷ"
+  },
+  "languageNames": {
+    "en": "Tiếng Anh",
+    "vi": "Tiếng Việt",
+    "ja": "Tiếng Nhật"
+  }
+}

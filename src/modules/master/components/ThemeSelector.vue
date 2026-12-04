@@ -3,7 +3,7 @@ import { HSelect } from "@/libs/ui";
 import { THEME_OPTIONS } from "../ThemeEntities";
 import { useThemeStore } from "../stores/ThemeStore";
 import { useThemeService } from "../MasterServiceContainer";
-import { t } from "../locales";
+import { t } from "@/modules/localization/locales";
 
 const store = useThemeStore();
 const service = useThemeService();
