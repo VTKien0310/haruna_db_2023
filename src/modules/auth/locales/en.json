@@ -9,7 +9,9 @@
     "fetchProfileFailed": "Couldn't load your profile",
     "fetchSpecialPermissionsFailed": "Couldn't load your permissions",
     "updateProfileFailed": "Couldn't update your profile",
-    "updatePasswordFailed": "Couldn't update your password"
+    "updatePasswordFailed": "Couldn't update your password",
+    "updateWorldClockFailed": "Couldn't save your world clock time zones",
+    "updateWorldClockConflict": "Your world clock changed elsewhere. Showing the latest list."
   },
   "elements": {
     "emailLabel": "Email",

@@ -5,6 +5,7 @@ import router from "@/router";
 import { appMountOptions, SlotStub } from "../../../support/mountApp";
 import { t } from "@/modules/master/locales";
 import { t as attendanceT } from "@/modules/attendance/locales";
+import { t as utilityT } from "@/modules/utility/locales";
 
 vi.mock("@/router", async () => {
   const { createMemoryHistory, createRouter } = await import("vue-router");
@@ -17,6 +18,11 @@ vi.mock("@/router", async () => {
         { path: "/", name: "master", component },
         { path: "/gallery", name: "gallery.list", component },
         { path: "/translation", name: "translation", component },
+        {
+          path: "/utility/timezone",
+          name: "utility.timezone",
+          component,
+        },
         {
           path: "/webpage-bookmark/:id",
           name: "webpage-bookmark.root",
@@ -119,6 +125,7 @@ describe("App shell", () => {
       t("elements.navTranslation"),
       t("elements.navGallery"),
       t("elements.navBookmarks"),
+      utilityT("elements.utilities"),
       t("elements.navProfile"),
     ]);
     expect(nav.querySelector('[aria-current="page"]')?.textContent).toContain(
@@ -133,6 +140,63 @@ describe("App shell", () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(menu.attributes("aria-expanded")).toBe("false");
     expect(wrapper.get("header").attributes()).not.toHaveProperty("inert");
+  });
+
+  it("expands Utilities and navigates to Timezone", async () => {
+    const wrapper = await mountShell();
+    try {
+      await wrapper
+        .get(`[aria-label="${t("elements.openNavigationLabel")}"]`)
+        .trigger("click");
+      await flushPromises();
+
+      const nav = document.querySelector('nav[aria-label="Main navigation"]')!;
+      const utilities = nav.querySelector(
+        '[aria-controls="utility-navigation"]',
+      )!;
+      expect(utilities.getAttribute("aria-expanded")).toBe("false");
+
+      utilities.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await flushPromises();
+      expect(utilities.getAttribute("aria-expanded")).toBe("true");
+
+      const timezone = nav.querySelector(
+        "#utility-navigation button",
+      ) as HTMLButtonElement;
+      expect(timezone.textContent).toContain(utilityT("elements.timezone"));
+      timezone.click();
+      await flushPromises();
+
+      expect(router.currentRoute.value.name).toBe("utility.timezone");
+      expect(
+        wrapper
+          .get(`[aria-label="${t("elements.openNavigationLabel")}"]`)
+          .attributes("aria-expanded"),
+      ).toBe("false");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("auto-expands Utilities when the current route is a utility page", async () => {
+    const wrapper = await mountShell();
+    try {
+      await router.push({ name: "utility.timezone" });
+      await flushPromises();
+
+      await wrapper
+        .get(`[aria-label="${t("elements.openNavigationLabel")}"]`)
+        .trigger("click");
+      await flushPromises();
+
+      const nav = document.querySelector('nav[aria-label="Main navigation"]')!;
+      const utilities = nav.querySelector(
+        '[aria-controls="utility-navigation"]',
+      )!;
+      expect(utilities.getAttribute("aria-expanded")).toBe("true");
+    } finally {
+      wrapper.unmount();
+    }
   });
   it.each(["/auth/login", "/auth/forgot-password", "/auth/reset-password"])(
     "closes on external navigation and hides the header on %s",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AttendanceNavigation from "@/modules/attendance/components/AttendanceNavigation.vue";
+import UtilityNavigation from "@/modules/utility/components/UtilityNavigation.vue";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { AuthRouteName } from "@/modules/auth/AuthRouter";
 import { MasterRouteName } from "@/modules/master/MasterRouter";
@@ -68,6 +69,9 @@ type NavItem =
     }
   | {
       type: "attendance";
+    }
+  | {
+      type: "utility";
     };
 
 const navItems = computed<NavItem[]>(() => [
@@ -98,6 +102,9 @@ const navItems = computed<NavItem[]>(() => [
     icon: "topic",
     routeName: WebpageBookmarkRouteName.ROOT,
     routeParams: { id: WEB_BOOKMARK_ROOT_DIR_ID },
+  },
+  {
+    type: "utility",
   },
   {
     type: "link",
@@ -138,10 +145,14 @@ onUnmounted((): void => {
         <div class="flex flex-col gap-1">
           <template
             v-for="item in navItems"
-            :key="item.type === 'attendance' ? 'attendance' : item.routeName"
+            :key="item.type === 'link' ? item.routeName : item.type"
           >
             <AttendanceNavigation
               v-if="item.type === 'attendance'"
+              @navigate="closeSidebar"
+            />
+            <UtilityNavigation
+              v-else-if="item.type === 'utility'"
               @navigate="closeSidebar"
             />
             <h-sidebar-item

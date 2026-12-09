@@ -4,6 +4,7 @@ import type { BackendPort } from "@/ports/backend/BackendPort";
 import type { ProfileDetail } from "@/modules/auth/AuthTypes";
 import { t } from "@/modules/auth/locales";
 import type { ToastService } from "@/modules/master/services/ToastService";
+import { WORLD_CLOCK_MAX_TIMEZONES } from "@/modules/auth/AuthEntities";
 
 export class ProfileService {
   private readonly authStore = useAuthStore();
@@ -83,5 +84,42 @@ export class ProfileService {
     }
 
     await this.refreshCurrentUserProfile();
+  }
+
+  async updateWorldClockTimezones(timezones: string[]): Promise<boolean> {
+    if (timezones.length > WORLD_CLOCK_MAX_TIMEZONES) {
+      return false;
+    }
+
+    const currentUser = await this.me();
+    const profile = this.authStore.profile;
+    if (!currentUser || profile?.user_id !== currentUser.id) {
+      return false;
+    }
+
+    // The saved list may have changed since this tab loaded it, so only
+    // overwrite the row version the edit was based on.
+    const { data, error } = await this.backendPort.spbClient
+      .from("profiles")
+      .update({ world_clock_timezones: timezones })
+      .eq("user_id", currentUser.id)
+      .eq("updated_at", profile.updated_at)
+      .select();
+
+    if (error) {
+      this.toastService.error(t("messages.updateWorldClockFailed"));
+      return false;
+    }
+
+    const updatedProfile = data?.[0];
+    if (!updatedProfile) {
+      this.toastService.error(t("messages.updateWorldClockConflict"));
+      await this.refreshCurrentUserProfile();
+      return false;
+    }
+
+    this.authStore.profile = updatedProfile;
+
+    return true;
   }
 }

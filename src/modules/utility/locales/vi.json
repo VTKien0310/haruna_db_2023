@@ -1,0 +1,31 @@
+{
+  "elements": {
+    "utilities": "Tiện ích",
+    "timezone": "Múi giờ",
+    "pageTitle": "Chuyển đổi múi giờ",
+    "converterTitle": "Chuyển đổi thời gian",
+    "worldClockTitle": "Đồng hồ thế giới",
+    "timeInput": "Thời gian cần chuyển đổi",
+    "timeInputPlaceholder": "Ví dụ: 3pm tomorrow hoặc 2025-11-17 15:30 Asia/Tokyo",
+    "sourceTimezone": "Múi giờ gốc",
+    "destinationTimezone": "Múi giờ đích",
+    "outputFormat": "Định dạng kết quả",
+    "convertedTime": "Thời gian đã chuyển đổi",
+    "copyResult": "Sao chép kết quả",
+    "detected": "Đã phát hiện",
+    "formatReadable": "Dễ đọc",
+    "formatIso8601": "ISO 8601",
+    "formatRfc2822": "RFC 2822",
+    "formatUnix": "Giây Unix",
+    "addTimezone": "Thêm múi giờ",
+    "removeTimezone": "Xóa múi giờ"
+  },
+  "messages": {
+    "couldNotParse": "Không thể phân tích thời gian này. Hãy nhập ngày, giờ hoặc cả hai.",
+    "copied": "Đã sao chép vào bộ nhớ tạm.",
+    "copyFailed": "Không thể sao chép thời gian đã chuyển đổi.",
+    "loadingWorldClock": "Đang tải các múi giờ đã lưu của bạn…",
+    "emptyWorldClock": "Chưa có múi giờ nào. Hãy thêm một múi giờ để xem giờ hiện tại.",
+    "worldClockLimit": "Bạn có thể thêm tối đa 6 múi giờ."
+  }
+}

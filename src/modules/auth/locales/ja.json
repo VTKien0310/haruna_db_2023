@@ -9,7 +9,9 @@
     "fetchProfileFailed": "プロフィールを読み込めませんでした",
     "fetchSpecialPermissionsFailed": "権限を読み込めませんでした",
     "updateProfileFailed": "プロフィールを更新できませんでした",
-    "updatePasswordFailed": "パスワードを更新できませんでした"
+    "updatePasswordFailed": "パスワードを更新できませんでした",
+    "updateWorldClockFailed": "世界時計のタイムゾーンを保存できませんでした",
+    "updateWorldClockConflict": "世界時計は別の場所で変更されました。最新のリストを表示しています。"
   },
   "elements": {
     "emailLabel": "メールアドレス",
