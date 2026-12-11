@@ -7,6 +7,7 @@ import { t } from "@/modules/master/locales";
 import { t as attendanceT } from "@/modules/attendance/locales";
 import { t as utilityT } from "@/modules/utility/locales";
 import { t as timezoneT } from "@/modules/timezone/locales";
+import { t as worldClockT } from "@/modules/world-clock/locales";
 
 vi.mock("@/router", async () => {
   const { createMemoryHistory, createRouter } = await import("vue-router");
@@ -22,6 +23,11 @@ vi.mock("@/router", async () => {
         {
           path: "/utility/timezone",
           name: "utility.timezone",
+          component,
+        },
+        {
+          path: "/utility/world-clock",
+          name: "utility.world-clock",
           component,
         },
         {
@@ -161,11 +167,14 @@ describe("App shell", () => {
       await flushPromises();
       expect(utilities.getAttribute("aria-expanded")).toBe("true");
 
-      const timezone = nav.querySelector(
-        "#utility-navigation button",
-      ) as HTMLButtonElement;
-      expect(timezone.textContent).toContain(timezoneT("elements.timezone"));
-      timezone.click();
+      const utilityLinks = Array.from(
+        nav.querySelectorAll<HTMLButtonElement>("#utility-navigation button"),
+      );
+      expect(utilityLinks.map((link) => link.textContent?.trim())).toEqual([
+        timezoneT("elements.timezone"),
+        worldClockT("elements.worldClock"),
+      ]);
+      utilityLinks[0].click();
       await flushPromises();
 
       expect(router.currentRoute.value.name).toBe("utility.timezone");
@@ -179,26 +188,31 @@ describe("App shell", () => {
     }
   });
 
-  it("auto-expands Utilities when the current route is a utility page", async () => {
-    const wrapper = await mountShell();
-    try {
-      await router.push({ name: "utility.timezone" });
-      await flushPromises();
+  it.each(["utility.timezone", "utility.world-clock"])(
+    "auto-expands Utilities when the current route is %s",
+    async (routeName) => {
+      const wrapper = await mountShell();
+      try {
+        await router.push({ name: routeName });
+        await flushPromises();
 
-      await wrapper
-        .get(`[aria-label="${t("elements.openNavigationLabel")}"]`)
-        .trigger("click");
-      await flushPromises();
+        await wrapper
+          .get(`[aria-label="${t("elements.openNavigationLabel")}"]`)
+          .trigger("click");
+        await flushPromises();
 
-      const nav = document.querySelector('nav[aria-label="Main navigation"]')!;
-      const utilities = nav.querySelector(
-        '[aria-controls="utility-navigation"]',
-      )!;
-      expect(utilities.getAttribute("aria-expanded")).toBe("true");
-    } finally {
-      wrapper.unmount();
-    }
-  });
+        const nav = document.querySelector(
+          'nav[aria-label="Main navigation"]',
+        )!;
+        const utilities = nav.querySelector(
+          '[aria-controls="utility-navigation"]',
+        )!;
+        expect(utilities.getAttribute("aria-expanded")).toBe("true");
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
   it.each(["/auth/login", "/auth/forgot-password", "/auth/reset-password"])(
     "closes on external navigation and hides the header on %s",
     async (path) => {

@@ -1,0 +1,13 @@
+{
+  "elements": {
+    "pageTitle": "World clock",
+    "worldClock": "World clock",
+    "addTimezone": "Add a timezone",
+    "removeTimezone": "Remove timezone"
+  },
+  "messages": {
+    "loadingWorldClock": "Loading your saved time zones…",
+    "emptyWorldClock": "No time zones added yet. Add one to see its current time.",
+    "worldClockLimit": "You can add up to 6 time zones."
+  }
+}

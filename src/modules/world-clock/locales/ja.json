@@ -1,0 +1,13 @@
+{
+  "elements": {
+    "pageTitle": "世界時計",
+    "worldClock": "世界時計",
+    "addTimezone": "タイムゾーンを追加",
+    "removeTimezone": "タイムゾーンを削除"
+  },
+  "messages": {
+    "loadingWorldClock": "保存したタイムゾーンを読み込んでいます…",
+    "emptyWorldClock": "タイムゾーンがまだありません。追加すると現在時刻を表示します。",
+    "worldClockLimit": "タイムゾーンは最大6件まで追加できます。"
+  }
+}

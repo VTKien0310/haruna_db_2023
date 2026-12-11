@@ -9,6 +9,8 @@ import {
 } from "@/libs/ui";
 import { TimezoneRouteName } from "@/modules/timezone/TimezoneRouter";
 import { t as timezoneT } from "@/modules/timezone/locales";
+import { WorldClockRouteName } from "@/modules/world-clock/WorldClockRouter";
+import { t as worldClockT } from "@/modules/world-clock/locales";
 import { t } from "../locales";
 
 const emit = defineEmits<{ navigate: [] }>();
@@ -29,6 +31,10 @@ watch(
 
 const links = computed(() => [
   { name: TimezoneRouteName.TIMEZONE, label: timezoneT("elements.timezone") },
+  {
+    name: WorldClockRouteName.WORLD_CLOCK,
+    label: worldClockT("elements.worldClock"),
+  },
 ]);
 </script>
 

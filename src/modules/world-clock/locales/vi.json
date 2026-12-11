@@ -1,0 +1,13 @@
+{
+  "elements": {
+    "pageTitle": "Đồng hồ thế giới",
+    "worldClock": "Đồng hồ thế giới",
+    "addTimezone": "Thêm múi giờ",
+    "removeTimezone": "Xóa múi giờ"
+  },
+  "messages": {
+    "loadingWorldClock": "Đang tải các múi giờ đã lưu của bạn…",
+    "emptyWorldClock": "Chưa có múi giờ nào. Hãy thêm một múi giờ để xem giờ hiện tại.",
+    "worldClockLimit": "Bạn có thể thêm tối đa 6 múi giờ."
+  }
+}

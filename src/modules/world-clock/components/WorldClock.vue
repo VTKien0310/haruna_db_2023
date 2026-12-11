@@ -6,8 +6,8 @@ import { WORLD_CLOCK_MAX_TIMEZONES } from "@/modules/auth/AuthEntities";
 import { useProfileService } from "@/modules/auth/AuthServiceContainer";
 import { useAuthStore } from "@/modules/auth/stores/AuthStore";
 import { useLocaleStore } from "@/modules/localization/stores/LocaleStore";
-import { t } from "@/modules/timezone/locales";
-import { useTimezoneConversionService } from "../TimezoneServiceContainer";
+import { useTimezoneConversionService } from "@/modules/timezone/TimezoneServiceContainer";
+import { t } from "@/modules/world-clock/locales";
 
 const props = defineProps<{ now: Dayjs; isProfileLoading: boolean }>();
 
@@ -85,7 +85,7 @@ const removeTimezone = async (timezone: string): Promise<void> => {
 </script>
 
 <template>
-  <div class="mt-3 flex flex-col gap-3">
+  <div class="flex flex-col gap-3">
     <div class="flex flex-col gap-1">
       <HSelect
         v-model="selectedTimezone"

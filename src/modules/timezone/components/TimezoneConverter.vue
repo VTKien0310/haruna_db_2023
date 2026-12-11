@@ -72,7 +72,7 @@ const copyResult = async (): Promise<void> => {
 </script>
 
 <template>
-  <div class="mt-3 flex flex-col gap-3">
+  <div class="flex flex-col gap-3">
     <HInput
       v-model="input"
       :label="t('elements.timeInput')"
