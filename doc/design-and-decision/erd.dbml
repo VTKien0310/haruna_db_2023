@@ -68,6 +68,7 @@ Table public.profiles {
   name "character varying" [null]
   birth_date date [not null, default: `now()`]
   work_start_date date [not null, default: `now()`]
+  world_clock_timezones text[] [not null, default: '{}']
   created_at "timestamp with time zone" [not null, default: `(now() AT TIME ZONE 'utc'::text)`]
   updated_at "timestamp with time zone" [not null, default: `(now() AT TIME ZONE 'utc'::text)`]
 

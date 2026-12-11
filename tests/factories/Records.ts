@@ -27,6 +27,7 @@ export const makeProfile = (overrides: Partial<Profile> = {}): Profile => ({
   user_id: "user-1",
   birth_date: "1990-01-01",
   work_start_date: "2020-04-01",
+  world_clock_timezones: [],
   created_at: timestamp,
   updated_at: timestamp,
   ...overrides,
