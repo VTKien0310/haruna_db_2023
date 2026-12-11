@@ -9,7 +9,9 @@
     "fetchProfileFailed": "Không thể tải hồ sơ của bạn",
     "fetchSpecialPermissionsFailed": "Không thể tải quyền của bạn",
     "updateProfileFailed": "Không thể cập nhật hồ sơ của bạn",
-    "updatePasswordFailed": "Không thể cập nhật mật khẩu"
+    "updatePasswordFailed": "Không thể cập nhật mật khẩu",
+    "updateWorldClockFailed": "Không thể lưu các múi giờ đồng hồ thế giới của bạn",
+    "updateWorldClockConflict": "Đồng hồ thế giới của bạn đã thay đổi ở nơi khác. Đang hiển thị danh sách mới nhất."
   },
   "elements": {
     "emailLabel": "Email",

@@ -143,6 +143,7 @@ export type Database = {
           updated_at: string;
           user_id: string | null;
           work_start_date: string;
+          world_clock_timezones: string[];
         };
         ComputedFields: never;
         Insert: {
@@ -153,6 +154,7 @@ export type Database = {
           updated_at?: string;
           user_id?: string | null;
           work_start_date?: string;
+          world_clock_timezones?: string[];
         };
         Update: {
           birth_date?: string;
@@ -162,6 +164,7 @@ export type Database = {
           updated_at?: string;
           user_id?: string | null;
           work_start_date?: string;
+          world_clock_timezones?: string[];
         };
         Relationships: [];
       };
