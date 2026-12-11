@@ -37,6 +37,9 @@ const IMPLIED_TIME_OF_DAY_TAGS = new Set([
 const MAX_TIMEZONE_OFFSET_MINUTES = 23 * 60 + 59;
 const MILLISECONDS_PER_MINUTE = 60_000;
 const OFFSET_PROBE_RANGE = 24 * 60 * MILLISECONDS_PER_MINUTE;
+// Some engines still canonicalize renamed zones to their tzdata link, so the
+// engine-reported id is mapped back to the current zone id.
+const PREFERRED_TIMEZONE_IDS = new Map([["asia/saigon", "Asia/Ho_Chi_Minh"]]);
 
 export class TimezoneConversionService {
   listTimezones(): TimezoneOption[] {
@@ -50,7 +53,9 @@ export class TimezoneConversionService {
 
   detectLocalTimezone(): string {
     try {
-      const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const localTimezone = this.toPreferredTimezoneId(
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
       const canonicalTimezone = this.timezoneIds().find(
         (timezone) => timezone.toLowerCase() === localTimezone.toLowerCase(),
       );
@@ -63,12 +68,18 @@ export class TimezoneConversionService {
 
   resolveTimezone(timezone: string): string | null {
     try {
-      return new Intl.DateTimeFormat("en-US", {
-        timeZone: timezone,
-      }).resolvedOptions().timeZone;
+      return this.toPreferredTimezoneId(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: timezone,
+        }).resolvedOptions().timeZone,
+      );
     } catch {
       return null;
     }
+  }
+
+  toPreferredTimezoneId(timezone: string): string {
+    return PREFERRED_TIMEZONE_IDS.get(timezone.toLowerCase()) ?? timezone;
   }
 
   parse(
@@ -301,7 +312,11 @@ export class TimezoneConversionService {
   private timezoneIds(): string[] {
     return [
       "UTC",
-      ...Intl.supportedValuesOf("timeZone").filter((zone) => zone !== "UTC"),
+      ...new Set(
+        Intl.supportedValuesOf("timeZone")
+          .filter((zone) => zone !== "UTC")
+          .map((zone) => this.toPreferredTimezoneId(zone)),
+      ),
     ];
   }
 

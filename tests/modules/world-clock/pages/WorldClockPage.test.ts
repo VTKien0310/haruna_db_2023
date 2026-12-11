@@ -208,6 +208,29 @@ describe("WorldClockPage", () => {
     expect(page.text()).toContain("Europe/Kyiv");
   });
 
+  it("normalizes saved Vietnam aliases to the preferred id", async () => {
+    const page = mountPage(["Asia/Saigon"]);
+    await flushPromises();
+
+    expect(page.text()).toContain("Asia/Ho_Chi_Minh");
+    expect(page.text()).not.toContain("Asia/Saigon");
+    expect(page.findAll("time")).toHaveLength(1);
+
+    const picker = page.get(`input[aria-label="${t("elements.addTimezone")}"]`);
+    await picker.trigger("click");
+    await picker.setValue("Asia/Ho_Chi_Minh");
+    await flushPromises();
+
+    expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0);
+
+    await selectTimezone(page, "Europe/London");
+
+    expect(profileService.updateWorldClockTimezones).toHaveBeenCalledWith([
+      "Asia/Ho_Chi_Minh",
+      "Europe/London",
+    ]);
+  });
+
   it("removes a timezone and saves the remaining list", async () => {
     const page = mountPage(["Asia/Tokyo", "Europe/London"]);
     await page

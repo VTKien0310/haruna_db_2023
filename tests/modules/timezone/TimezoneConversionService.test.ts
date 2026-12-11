@@ -73,20 +73,31 @@ describe("TimezoneConversionService", () => {
     ).toBeNull();
   });
 
-  it("accepts embedded IANA aliases omitted from the picker list", () => {
-    const parsed = service.parse(
-      "2026-01-01 12:00 Asia/Ho_Chi_Minh",
-      "UTC",
-      now,
-    );
-    const canonicalTimezone = new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Ho_Chi_Minh",
-    }).resolvedOptions().timeZone;
+  it.each(["Asia/Ho_Chi_Minh", "Asia/Saigon"])(
+    "reports the preferred id for an embedded Vietnam zone: %s",
+    (timezone) => {
+      const parsed = service.parse(`2026-01-01 12:00 ${timezone}`, "UTC", now);
 
-    expect(parsed?.instant.toISOString()).toBe("2026-01-01T05:00:00.000Z");
+      expect(parsed?.instant.toISOString()).toBe("2026-01-01T05:00:00.000Z");
+      expect(parsed?.detectedTimezone).toEqual({
+        kind: "iana",
+        timezone: "Asia/Ho_Chi_Minh",
+      });
+    },
+  );
+
+  it("accepts embedded IANA aliases omitted from the picker list", () => {
+    const pickerTimezones = Intl.supportedValuesOf("timeZone").filter(
+      (timezone) => timezone !== "Europe/Kyiv",
+    );
+    vi.spyOn(Intl, "supportedValuesOf").mockReturnValue(pickerTimezones);
+
+    const parsed = service.parse("2026-01-01 12:00 Europe/Kyiv", "UTC", now);
+
+    expect(parsed?.instant.toISOString()).toBe("2026-01-01T10:00:00.000Z");
     expect(parsed?.detectedTimezone).toEqual({
       kind: "iana",
-      timezone: canonicalTimezone,
+      timezone: service.resolveTimezone("Europe/Kyiv"),
     });
   });
 
@@ -411,6 +422,8 @@ describe("TimezoneConversionService", () => {
 
     expect(timezones.some(({ id }) => id === "UTC")).toBe(true);
     expect(timezones.some(({ id }) => id === "Asia/Tokyo")).toBe(true);
+    expect(timezones.some(({ id }) => id === "Asia/Ho_Chi_Minh")).toBe(true);
+    expect(timezones.some(({ id }) => id === "Asia/Saigon")).toBe(false);
     expect(service.isValidWorldClockList(["Asia/Tokyo", "Europe/London"])).toBe(
       true,
     );
@@ -431,6 +444,21 @@ describe("TimezoneConversionService", () => {
     ).toBe(false);
   });
 
+  it("prefers the current id for renamed zones", () => {
+    expect(service.toPreferredTimezoneId("Asia/Saigon")).toBe(
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(service.toPreferredTimezoneId("asia/saigon")).toBe(
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(service.toPreferredTimezoneId("Europe/Kyiv")).toBe("Europe/Kyiv");
+    expect(service.resolveTimezone("Asia/Saigon")).toBe("Asia/Ho_Chi_Minh");
+    expect(service.resolveTimezone("Asia/Ho_Chi_Minh")).toBe(
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(service.resolveTimezone("Unknown/Zone")).toBeNull();
+  });
+
   it("detects the browser timezone and falls back to UTC when unknown", () => {
     const resolvedOptions = vi.spyOn(
       Intl.DateTimeFormat.prototype,
@@ -440,6 +468,11 @@ describe("TimezoneConversionService", () => {
       timeZone: "Asia/Tokyo",
     } as ReturnType<Intl.DateTimeFormat["resolvedOptions"]>);
     expect(service.detectLocalTimezone()).toBe("Asia/Tokyo");
+
+    resolvedOptions.mockReturnValue({
+      timeZone: "Asia/Saigon",
+    } as ReturnType<Intl.DateTimeFormat["resolvedOptions"]>);
+    expect(service.detectLocalTimezone()).toBe("Asia/Ho_Chi_Minh");
 
     resolvedOptions.mockReturnValue({
       timeZone: "Unknown/Zone",

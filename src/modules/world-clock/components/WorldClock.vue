@@ -26,9 +26,13 @@ const timezoneOptions = computed(() => {
     .filter(({ id }) => !savedTimezones.has(id));
 });
 const timezones = computed(() =>
-  [...new Set(authStore.profile?.world_clock_timezones ?? [])].filter(
-    (timezone) => conversionService.resolveTimezone(timezone) !== null,
-  ),
+  [
+    ...new Set(
+      (authStore.profile?.world_clock_timezones ?? []).map((timezone) =>
+        conversionService.toPreferredTimezoneId(timezone),
+      ),
+    ),
+  ].filter((timezone) => conversionService.resolveTimezone(timezone) !== null),
 );
 const clockEntries = computed(() =>
   timezones.value.map((timezone) => ({
