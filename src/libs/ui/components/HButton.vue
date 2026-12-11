@@ -225,14 +225,7 @@ function click(event: MouseEvent): void {
   transition:
     background-color var(--duration-effects-fast) var(--ease-effects-default),
     border-color var(--duration-effects-fast) var(--ease-effects-default),
-    border-radius var(--duration-spatial-fast) var(--ease-spatial-fast),
     box-shadow var(--duration-effects-fast) var(--ease-effects-default);
-}
-.h-button:not(:disabled):active.h-button-shape-round {
-  border-radius: var(--radius-large);
-}
-.h-button:not(:disabled):active.h-button-shape-square {
-  border-radius: var(--radius-extra-large);
 }
 .h-button::before {
   position: absolute;
