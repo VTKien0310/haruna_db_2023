@@ -74,7 +74,7 @@ dimensions.
   Page-level floating actions use `medium`; `large`/`xlarge` are reserved for hero
   or emphasis actions. Shapes are `round` and `square`. Icon-only controls retain
   accessible names and all buttons have a 48px minimum touch target. Pressing
-  morphs the shape. `HButtonToggle`
+  adds a state layer without changing shape. `HButtonToggle`
   is a connected group with 2px gaps, secondary selected roles, and filled selected
   icons. `HPagination` renders a single-row Material pagination bar with previous/next
   icon buttons, circular 40px page controls (`filled` active, `on-surface` text

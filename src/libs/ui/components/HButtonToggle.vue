@@ -54,15 +54,4 @@ const emit = defineEmits<{ "update:modelValue": [value: T] }>();
   border-start-end-radius: 9999px;
   border-end-end-radius: 9999px;
 }
-.h-button-toggle-group :deep(.h-button:active) {
-  border-radius: var(--radius-extra-small);
-}
-.h-button-toggle-group :deep(.h-button:active:first-child) {
-  border-start-start-radius: 9999px;
-  border-end-start-radius: 9999px;
-}
-.h-button-toggle-group :deep(.h-button:active:last-child) {
-  border-start-end-radius: 9999px;
-  border-end-end-radius: 9999px;
-}
 </style>
