@@ -7,7 +7,8 @@ import {
   HSidebarItemContent,
   HSidebarItemTitle,
 } from "@/libs/ui";
-import { UtilityRouteName } from "../UtilityRouter";
+import { TimezoneRouteName } from "@/modules/timezone/TimezoneRouter";
+import { t as timezoneT } from "@/modules/timezone/locales";
 import { t } from "../locales";
 
 const emit = defineEmits<{ navigate: [] }>();
@@ -27,7 +28,7 @@ watch(
 );
 
 const links = computed(() => [
-  { name: UtilityRouteName.TIMEZONE, label: t("elements.timezone") },
+  { name: TimezoneRouteName.TIMEZONE, label: timezoneT("elements.timezone") },
 ]);
 </script>
 

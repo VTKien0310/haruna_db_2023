@@ -6,15 +6,15 @@ import { WORLD_CLOCK_MAX_TIMEZONES } from "@/modules/auth/AuthEntities";
 import { useProfileService } from "@/modules/auth/AuthServiceContainer";
 import { useAuthStore } from "@/modules/auth/stores/AuthStore";
 import { useLocaleStore } from "@/modules/localization/stores/LocaleStore";
-import { t } from "@/modules/utility/locales";
-import { useUtilityTimezoneConversionService } from "../UtilityServiceContainer";
+import { t } from "@/modules/timezone/locales";
+import { useTimezoneConversionService } from "../TimezoneServiceContainer";
 
 const props = defineProps<{ now: Dayjs; isProfileLoading: boolean }>();
 
 const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const profileService = useProfileService();
-const conversionService = useUtilityTimezoneConversionService();
+const conversionService = useTimezoneConversionService();
 
 const isSaving = ref(false);
 const selectedTimezone = ref("");

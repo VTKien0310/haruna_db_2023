@@ -1,0 +1,31 @@
+{
+  "elements": {
+    "utilities": "ユーティリティ",
+    "timezone": "タイムゾーン",
+    "pageTitle": "タイムゾーン変換",
+    "converterTitle": "時刻変換",
+    "worldClockTitle": "世界時計",
+    "timeInput": "変換する日時",
+    "timeInputPlaceholder": "例: 3pm tomorrow または 2025-11-17 15:30 Asia/Tokyo",
+    "sourceTimezone": "変換元のタイムゾーン",
+    "destinationTimezone": "変換先のタイムゾーン",
+    "outputFormat": "出力形式",
+    "convertedTime": "変換後の時刻",
+    "copyResult": "結果をコピー",
+    "detected": "検出済み",
+    "formatReadable": "読みやすい形式",
+    "formatIso8601": "ISO 8601",
+    "formatRfc2822": "RFC 2822",
+    "formatUnix": "Unix秒",
+    "addTimezone": "タイムゾーンを追加",
+    "removeTimezone": "タイムゾーンを削除"
+  },
+  "messages": {
+    "couldNotParse": "日時を解析できません。日付や時刻を入力してください。",
+    "copied": "クリップボードにコピーしました。",
+    "copyFailed": "変換した時刻をコピーできませんでした。",
+    "loadingWorldClock": "保存したタイムゾーンを読み込んでいます…",
+    "emptyWorldClock": "タイムゾーンがまだありません。追加すると現在時刻を表示します。",
+    "worldClockLimit": "タイムゾーンは最大6件まで追加できます。"
+  }
+}

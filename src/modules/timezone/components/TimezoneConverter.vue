@@ -3,11 +3,11 @@ import { computed, ref } from "vue";
 import { HButton, HInput, HSelect } from "@/libs/ui";
 import { useLocaleStore } from "@/modules/localization/stores/LocaleStore";
 import { useToastService } from "@/modules/master/MasterServiceContainer";
-import { t } from "@/modules/utility/locales";
-import { TimezoneOutputFormat } from "../UtilityEntities";
-import { useUtilityTimezoneConversionService } from "../UtilityServiceContainer";
+import { t } from "@/modules/timezone/locales";
+import { TimezoneOutputFormat } from "../TimezoneEntities";
+import { useTimezoneConversionService } from "../TimezoneServiceContainer";
 
-const conversionService = useUtilityTimezoneConversionService();
+const conversionService = useTimezoneConversionService();
 const localeStore = useLocaleStore();
 const toastService = useToastService();
 

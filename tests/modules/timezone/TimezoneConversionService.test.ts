@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import dayjs from "dayjs";
-import { UtilityTimezoneConversionService } from "@/modules/utility/services/UtilityTimezoneConversionService";
-import { TimezoneOutputFormat } from "@/modules/utility/UtilityEntities";
+import { TimezoneConversionService } from "@/modules/timezone/services/TimezoneConversionService";
+import { TimezoneOutputFormat } from "@/modules/timezone/TimezoneEntities";
 
-const service = new UtilityTimezoneConversionService();
+const service = new TimezoneConversionService();
 const now = dayjs.utc("2025-11-17T20:00:00Z");
 const weekdayReference = dayjs.utc("2026-01-01T12:00:00Z"); // Thursday
 
@@ -11,7 +11,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("UtilityTimezoneConversionService", () => {
+describe("TimezoneConversionService", () => {
   it("parses an ISO timestamp with an offset", () => {
     const parsed = service.parse(
       "2025-11-17T15:30:00-08:00",

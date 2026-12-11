@@ -6,6 +6,7 @@ import { appMountOptions, SlotStub } from "../../../support/mountApp";
 import { t } from "@/modules/master/locales";
 import { t as attendanceT } from "@/modules/attendance/locales";
 import { t as utilityT } from "@/modules/utility/locales";
+import { t as timezoneT } from "@/modules/timezone/locales";
 
 vi.mock("@/router", async () => {
   const { createMemoryHistory, createRouter } = await import("vue-router");
@@ -163,7 +164,7 @@ describe("App shell", () => {
       const timezone = nav.querySelector(
         "#utility-navigation button",
       ) as HTMLButtonElement;
-      expect(timezone.textContent).toContain(utilityT("elements.timezone"));
+      expect(timezone.textContent).toContain(timezoneT("elements.timezone"));
       timezone.click();
       await flushPromises();
 

@@ -1,15 +1,6 @@
 import type { RouteRecordRaw } from "vue-router";
+import timezoneRouter from "@/modules/timezone/TimezoneRouter";
 
-export enum UtilityRouteName {
-  TIMEZONE = "utility.timezone",
-}
-
-const utilityRouter: RouteRecordRaw[] = [
-  {
-    path: "/utility/timezone",
-    name: UtilityRouteName.TIMEZONE,
-    component: () => import("@/modules/utility/pages/UtilityTimezonePage.vue"),
-  },
-];
+const utilityRouter: RouteRecordRaw[] = [...timezoneRouter];
 
 export default utilityRouter;

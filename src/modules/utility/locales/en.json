@@ -1,31 +1,5 @@
 {
   "elements": {
-    "utilities": "Utilities",
-    "timezone": "Timezone",
-    "pageTitle": "Timezone",
-    "converterTitle": "Converter",
-    "worldClockTitle": "World clock",
-    "timeInput": "Time to convert",
-    "timeInputPlaceholder": "e.g. 3pm tomorrow or 2025-11-17 15:30 Asia/Tokyo",
-    "sourceTimezone": "From timezone",
-    "destinationTimezone": "To timezone",
-    "outputFormat": "Output format",
-    "convertedTime": "Converted time",
-    "copyResult": "Copy result",
-    "detected": "Detected",
-    "formatReadable": "Readable",
-    "formatIso8601": "ISO 8601",
-    "formatRfc2822": "RFC 2822",
-    "formatUnix": "Unix seconds",
-    "addTimezone": "Add a timezone",
-    "removeTimezone": "Remove timezone"
-  },
-  "messages": {
-    "couldNotParse": "Could not parse this time. Enter a date, a time, or both.",
-    "copied": "Copied to clipboard.",
-    "copyFailed": "Could not copy the converted time.",
-    "loadingWorldClock": "Loading your saved time zones…",
-    "emptyWorldClock": "No time zones added yet. Add one to see its current time.",
-    "worldClockLimit": "You can add up to 6 time zones."
+    "utilities": "Utilities"
   }
 }

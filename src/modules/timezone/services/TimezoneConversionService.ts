@@ -3,12 +3,12 @@ import type { ParsedComponents, ParsedResult } from "chrono-node";
 import dayjs, { type Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { WORLD_CLOCK_MAX_TIMEZONES } from "@/modules/auth/AuthEntities";
-import { TimezoneOutputFormat } from "../UtilityEntities";
+import { TimezoneOutputFormat } from "../TimezoneEntities";
 import type {
   DetectedTimezone,
   ParsedTime,
   TimezoneOption,
-} from "../UtilityTypes";
+} from "../TimezoneTypes";
 
 dayjs.extend(utc);
 
@@ -38,7 +38,7 @@ const MAX_TIMEZONE_OFFSET_MINUTES = 23 * 60 + 59;
 const MILLISECONDS_PER_MINUTE = 60_000;
 const OFFSET_PROBE_RANGE = 24 * 60 * MILLISECONDS_PER_MINUTE;
 
-export class UtilityTimezoneConversionService {
+export class TimezoneConversionService {
   listTimezones(): TimezoneOption[] {
     const now = Date.now();
 

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { HSelect } from "@/libs/ui";
 import { useAuthStore } from "@/modules/auth/stores/AuthStore";
-import WorldClock from "@/modules/utility/components/WorldClock.vue";
-import UtilityTimezonePage from "@/modules/utility/pages/UtilityTimezonePage.vue";
-import { UtilityTimezoneConversionService } from "@/modules/utility/services/UtilityTimezoneConversionService";
-import { t } from "@/modules/utility/locales";
+import WorldClock from "@/modules/timezone/components/WorldClock.vue";
+import TimezonePage from "@/modules/timezone/pages/TimezonePage.vue";
+import { TimezoneConversionService } from "@/modules/timezone/services/TimezoneConversionService";
+import { t } from "@/modules/timezone/locales";
 import { makeProfile } from "../../../factories/Records";
 import { appMountOptions } from "../../../support/mountApp";
 
@@ -45,13 +45,13 @@ const originalClipboardDescriptor = Object.getOwnPropertyDescriptor(
   "clipboard",
 );
 
-describe("UtilityTimezonePage", () => {
+describe("TimezonePage", () => {
   let wrapper: VueWrapper | undefined;
   let writeText: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.spyOn(
-      UtilityTimezoneConversionService.prototype,
+      TimezoneConversionService.prototype,
       "detectLocalTimezone",
     ).mockReturnValue("Asia/Tokyo");
     vi.useFakeTimers();
@@ -102,7 +102,7 @@ describe("UtilityTimezonePage", () => {
     authStore.profile = timezones
       ? makeProfile({ world_clock_timezones: timezones })
       : null;
-    wrapper = mount(UtilityTimezonePage, appMountOptions());
+    wrapper = mount(TimezonePage, appMountOptions());
     return wrapper;
   };
 

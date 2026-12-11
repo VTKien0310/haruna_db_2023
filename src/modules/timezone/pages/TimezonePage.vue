@@ -4,8 +4,8 @@ import dayjs from "dayjs";
 import { onBeforeUnmount, ref } from "vue";
 import { useProfileService } from "@/modules/auth/AuthServiceContainer";
 import { useAuthStore } from "@/modules/auth/stores/AuthStore";
-import { t } from "@/modules/utility/locales";
-import { WORLD_CLOCK_REFRESH_INTERVAL_MS } from "../UtilityEntities";
+import { t } from "@/modules/timezone/locales";
+import { WORLD_CLOCK_REFRESH_INTERVAL_MS } from "../TimezoneEntities";
 import TimezoneConverter from "../components/TimezoneConverter.vue";
 import WorldClock from "../components/WorldClock.vue";
 
