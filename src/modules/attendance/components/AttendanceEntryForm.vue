@@ -18,11 +18,12 @@ import { ENTRY_TABLES } from "../AttendanceEntities";
 import { useAttendanceStore } from "../AttendanceStore";
 import { t } from "../locales";
 const forms = useAttendanceFormService();
-const props = defineProps<{ entry?: AttendanceEntry }>();
+const props = defineProps<{ entry?: AttendanceEntry; initialDate?: string }>();
 const emit = defineEmits<{ saved: []; cancel: [] }>();
 const form = reactive(
   props.entry ? forms.fromEntry(props.entry) : forms.empty(),
 );
+if (!props.entry && props.initialDate) form.date = props.initialDate;
 const service = useAttendanceService();
 const store = useAttendanceStore();
 const formRef = ref<HFormHandle>();

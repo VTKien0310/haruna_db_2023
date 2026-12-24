@@ -26,11 +26,44 @@ const monthExceptions = computed(() =>
     exception.date.startsWith(`${selectedMonth.value}-`),
   ),
 );
+const monthEntries = computed(() =>
+  store.state.calendarMonth === selectedMonth.value
+    ? store.state.calendarEntries
+    : [],
+);
+const monthMissedSuggestions = computed(() =>
+  store.state.missed.filter((date) =>
+    date.startsWith(`${selectedMonth.value}-`),
+  ),
+);
+const attendanceLoading = computed(
+  () =>
+    store.state.calendarMonth !== selectedMonth.value ||
+    ["idle", "loading"].includes(store.state.calendarEntriesStatus) ||
+    ["idle", "loading"].includes(store.state.missedStatus),
+);
+const attendanceHasError = computed(
+  () =>
+    store.state.calendarEntriesStatus === "error" ||
+    store.state.missedStatus === "error",
+);
+const allAttendanceDataReady = computed(
+  () =>
+    store.state.calendarMonth === selectedMonth.value &&
+    store.state.calendarEntriesStatus === "ready" &&
+    store.state.missedStatus === "ready",
+);
 const canGoBack = computed(() => selectedMonth.value > minMonth);
 const canGoForward = computed(() => selectedMonth.value < maxMonth);
 
+function loadAttendanceData(): void {
+  void service.loadCalendarEntries(selectedMonth.value);
+  void service.loadMissed();
+}
+
 function load(): void {
   void service.loadWorkdayExceptions();
+  loadAttendanceData();
 }
 
 function selectMonth(month: string): void {
@@ -52,6 +85,9 @@ function showCurrentMonth(): void {
 
 onIonViewDidEnter(load);
 watch(() => store.state.owner, load);
+watch(selectedMonth, (month) => {
+  void service.loadCalendarEntries(month);
+});
 </script>
 
 <template>
@@ -109,11 +145,24 @@ watch(() => store.state.owner, load);
         <p>{{ t("workdayExceptionsLoadFailed") }}</p>
         <HButton @click="load">{{ t("retry") }}</HButton>
       </div>
-      <AttendanceWorkdayCalendar
-        v-else-if="store.state.workdayExceptionsStatus === 'ready'"
-        :month="selectedMonth"
-        :exceptions="monthExceptions"
-      />
+      <template v-else-if="store.state.workdayExceptionsStatus === 'ready'">
+        <HProgressBar v-if="attendanceLoading" indeterminate />
+        <div
+          v-if="attendanceHasError"
+          role="alert"
+          class="flex flex-col items-start gap-3"
+        >
+          <p>{{ t("workdayCalendarAttendanceLoadFailed") }}</p>
+          <HButton @click="loadAttendanceData">{{ t("retry") }}</HButton>
+        </div>
+        <AttendanceWorkdayCalendar
+          :month="selectedMonth"
+          :exceptions="monthExceptions"
+          :entries="monthEntries"
+          :missed-suggestions="monthMissedSuggestions"
+          :all-data-ready="allAttendanceDataReady"
+        />
+      </template>
     </main>
   </IonPage>
 </template>
