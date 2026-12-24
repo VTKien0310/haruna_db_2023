@@ -4,6 +4,7 @@ import type { Database } from "@/ports/backend/database.types";
 import {
   BackendApiError,
   isBackendApiErrorContent,
+  isBackendApiOk,
   BackendApiResult,
 } from "@/ports/backend/BackendPortTypes";
 
@@ -90,7 +91,7 @@ class BackendPort {
     if (
       envelope &&
       isBackendApiErrorContent(envelope.content) &&
-      (!successful || envelope.ok !== true)
+      (!successful || !isBackendApiOk(envelope.ok))
     ) {
       const { code, message } = envelope.content.error;
       return BackendApiResult.err(new BackendApiError(code, message, status));
@@ -101,7 +102,11 @@ class BackendPort {
       );
     if (status === 204 && envelope === null)
       return BackendApiResult.ok(null as T);
-    if (envelope?.ok !== true || !("content" in envelope)) {
+    if (
+      envelope === null ||
+      !isBackendApiOk(envelope.ok) ||
+      !("content" in envelope)
+    ) {
       return BackendApiResult.err(new Error("Invalid API response"));
     }
     return BackendApiResult.ok(envelope.content as T);
