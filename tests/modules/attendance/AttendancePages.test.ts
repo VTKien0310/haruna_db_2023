@@ -6,6 +6,7 @@ import { createRouter, createMemoryHistory } from "vue-router";
 import AttendanceLedgerPage from "@/modules/attendance/pages/AttendanceLedgerPage.vue";
 import AttendanceEntriesPage from "@/modules/attendance/pages/AttendanceEntriesPage.vue";
 import AttendanceDetailPage from "@/modules/attendance/pages/AttendanceDetailPage.vue";
+import AttendanceCreatePage from "@/modules/attendance/pages/AttendanceCreatePage.vue";
 import { AttendanceService } from "@/modules/attendance/services/AttendanceService";
 import { appMountOptions } from "../../support/mountApp";
 import {
@@ -14,11 +15,15 @@ import {
   queryError,
 } from "../../fakes/BackendFake";
 import { makeModal, makeToast } from "../../fakes/Collaborators";
+import { BackendApiResult } from "@/ports/backend/BackendPortTypes";
 import { bank, entry, transaction } from "./AttendanceFixtures";
 import { t } from "@/modules/attendance/locales";
 const display = new AttendancePresentationService();
 const forms = new AttendanceFormService(display);
 const deps = vi.hoisted(() => ({ service: null as AttendanceService | null }));
+const ionicLifecycle = vi.hoisted(() => ({
+  didEnter: null as (() => void) | null,
+}));
 vi.mock("@/modules/attendance/AttendanceServiceContainer", async () => {
   const { AttendancePresentationService } =
     await import("@/modules/attendance/services/AttendancePresentationService");
@@ -40,7 +45,10 @@ vi.mock("@ionic/vue", async () => {
         () =>
           vue.h("div", slots.default?.()),
     }),
-    onIonViewDidEnter: vue.onMounted,
+    onIonViewDidEnter: (callback: () => void) => {
+      ionicLifecycle.didEnter = callback;
+      vue.onMounted(callback);
+    },
     onIonViewWillLeave: vue.onBeforeUnmount,
   };
 });
@@ -211,4 +219,39 @@ describe("AttendancePages", () => {
       false,
     );
   });
+  it("prefills a valid check-in date again on repeated view entry", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-17T02:00:00Z"));
+    const { backend, options } = await setup("/create?date=2026-11-16");
+    backend.get.mockResolvedValue(BackendApiResult.ok([]));
+    const wrapper = mount(AttendanceCreatePage, options);
+    await flushPromises();
+    expect(
+      (wrapper.get('input[type="date"]').element as HTMLInputElement).value,
+    ).toBe("2026-11-16");
+
+    await wrapper.get("textarea").setValue("Stale draft");
+    ionicLifecycle.didEnter?.();
+    await flushPromises();
+    expect(
+      (wrapper.get('input[type="date"]').element as HTMLInputElement).value,
+    ).toBe("2026-11-16");
+    expect((wrapper.get("textarea").element as HTMLTextAreaElement).value).toBe(
+      "",
+    );
+  });
+  it.each(["2025-11-16", "2026-11-18", "2026-02-30", "not-a-date"])(
+    "ignores a form-invalid prefill date: %s",
+    async (date) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-11-17T02:00:00Z"));
+      const { backend, options } = await setup(`/create?date=${date}`);
+      backend.get.mockResolvedValue(BackendApiResult.ok([]));
+      const wrapper = mount(AttendanceCreatePage, options);
+      await flushPromises();
+      expect(
+        (wrapper.get('input[type="date"]').element as HTMLInputElement).value,
+      ).toBe("2026-11-17");
+    },
+  );
 });

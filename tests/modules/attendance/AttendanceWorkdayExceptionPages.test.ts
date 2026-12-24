@@ -5,6 +5,7 @@ import { nextTick } from "vue";
 import AttendanceWorkdayExceptionsPage from "@/modules/attendance/pages/AttendanceWorkdayExceptionsPage.vue";
 import AttendanceWorkdayExceptionCreatePage from "@/modules/attendance/pages/AttendanceWorkdayExceptionCreatePage.vue";
 import AttendanceWorkdayCalendarPage from "@/modules/attendance/pages/AttendanceWorkdayCalendarPage.vue";
+import AttendanceWorkdayCalendar from "@/modules/attendance/components/AttendanceWorkdayCalendar.vue";
 import AttendanceNavigation from "@/modules/attendance/components/AttendanceNavigation.vue";
 import { AttendanceRouteName } from "@/modules/attendance/AttendanceRouter";
 import { AttendanceFormService } from "@/modules/attendance/services/AttendanceFormService";
@@ -94,6 +95,16 @@ async function setup(path = "/workday-exceptions") {
         component,
       },
       {
+        path: "/attendance/entries/:id",
+        name: AttendanceRouteName.DETAIL,
+        component,
+      },
+      {
+        path: "/attendance/create",
+        name: AttendanceRouteName.CREATE,
+        component,
+      },
+      {
         path: "/workday-calendar",
         name: AttendanceRouteName.WORKDAY_CALENDAR,
         component,
@@ -118,6 +129,38 @@ const future = exception({
   date: "2026-11-18",
   title: "Future holiday",
 });
+
+function queueCalendarFacts(
+  backend: ReturnType<typeof makeBackendFake>,
+  count = 1,
+) {
+  for (let index = 0; index < count * 5; index++)
+    backend.query(queryResult([]));
+}
+
+function queueCalendarLoad(
+  backend: ReturnType<typeof makeBackendFake>,
+  exceptions: ReturnType<typeof exception>[] = [],
+  missed: string[] = [],
+) {
+  backend.query(queryResult(exceptions));
+  queueCalendarFacts(backend);
+  backend.get.mockResolvedValueOnce(BackendApiResult.ok(missed));
+}
+
+function calendarParent(kind: string, entryId: string, title: string) {
+  return {
+    id: `parent-${entryId}`,
+    owner_id: "owner",
+    entry_id: entryId,
+    entry_type: kind,
+    title,
+    note: "",
+    no_deduction: 0,
+    created_at: "2026-11-01T00:00:00Z",
+    updated_at: "2026-11-01T00:00:00Z",
+  };
+}
 
 describe("AttendanceWorkdayExceptionsPage", () => {
   beforeEach(() => {
@@ -211,29 +254,27 @@ describe("AttendanceWorkdayCalendarPage", () => {
   it("loads without management access and renders every same-day exception", async () => {
     const { backend, options } = await setup("/workday-calendar");
     dependencies.access.mockClear();
-    backend.query(
-      queryResult([
-        exception({ id: "past", date: "2026-11-16", title: "Past holiday" }),
-        exception({
-          id: "today-am",
-          date: "2026-11-17",
-          time: 1,
-          title: "Morning holiday",
-        }),
-        exception({
-          id: "today-pm",
-          date: "2026-11-17",
-          time: 2,
-          title: "Afternoon holiday",
-        }),
-        exception({
-          id: "future",
-          date: "2026-11-18",
-          type: WorkdayExceptionType.WORKDAY,
-          title: "Future workday",
-        }),
-      ]),
-    );
+    queueCalendarLoad(backend, [
+      exception({ id: "past", date: "2026-11-16", title: "Past holiday" }),
+      exception({
+        id: "today-am",
+        date: "2026-11-17",
+        time: 1,
+        title: "Morning holiday",
+      }),
+      exception({
+        id: "today-pm",
+        date: "2026-11-17",
+        time: 2,
+        title: "Afternoon holiday",
+      }),
+      exception({
+        id: "future",
+        date: "2026-11-18",
+        type: WorkdayExceptionType.WORKDAY,
+        title: "Future workday",
+      }),
+    ]);
     const wrapper = mount(AttendanceWorkdayCalendarPage, options);
     await flushPromises();
     expect(dependencies.access).not.toHaveBeenCalled();
@@ -267,7 +308,8 @@ describe("AttendanceWorkdayCalendarPage", () => {
 
   it("keeps empty months visible and clamps navigation to 2026 and the current year", async () => {
     const { backend, options } = await setup("/workday-calendar");
-    backend.query(queryResult([]));
+    queueCalendarLoad(backend);
+    queueCalendarFacts(backend, 22);
     const wrapper = mount(AttendanceWorkdayCalendarPage, options);
     await flushPromises();
     expect(wrapper.findAll("tbody time")).toHaveLength(30);
@@ -295,12 +337,14 @@ describe("AttendanceWorkdayCalendarPage", () => {
   it("shows read failures and retries into the calendar", async () => {
     const { backend, options } = await setup("/workday-calendar");
     backend.query(queryError());
+    queueCalendarFacts(backend);
+    backend.get.mockResolvedValueOnce(BackendApiResult.ok([]));
     const wrapper = mount(AttendanceWorkdayCalendarPage, options);
     await flushPromises();
     expect(wrapper.get("[role=alert]").text()).toContain(
       t("workdayExceptionsLoadFailed"),
     );
-    backend.query(queryResult([]));
+    queueCalendarLoad(backend);
     await wrapper
       .findAll("button")
       .find((button) => button.text() === t("retry"))!
@@ -308,6 +352,131 @@ describe("AttendanceWorkdayCalendarPage", () => {
     await flushPromises();
     expect(wrapper.get("h2").text()).toBe("November 2026");
     expect(wrapper.text()).toContain(t("workdayCalendarEmpty"));
+  });
+
+  it("shows records and suggestions in work-date order with detail links", async () => {
+    const { backend, options } = await setup("/workday-calendar");
+    backend.query(queryResult([exception({ date: "2026-11-16" })]));
+    const timeOff = { id: "time-off-fact", date: "2026-11-17", type: 1 };
+    const missed = { id: "missed-fact", date: "2026-11-17", penalty: 240 };
+    backend.query(queryResult([timeOff]));
+    backend.query(queryResult([]));
+    backend.query(queryResult([]));
+    backend.query(queryResult([]));
+    backend.query(queryResult([missed]));
+    backend.query(
+      queryResult([
+        calendarParent("time_off_entries", timeOff.id, "Morning leave"),
+      ]),
+    );
+    backend.query(
+      queryResult([
+        calendarParent("miss_check_in_entries", missed.id, "Recorded absence"),
+      ]),
+    );
+    backend.get.mockResolvedValueOnce(
+      BackendApiResult.ok(["2026-11-17", "2026-11-18"]),
+    );
+
+    const wrapper = mount(AttendanceWorkdayCalendarPage, options);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("Morning leave");
+    expect(wrapper.text()).toContain("Recorded absence");
+    expect(wrapper.text()).toContain(t("missedCheckInSuggested"));
+    expect(
+      wrapper
+        .find('a[href="/attendance/entries/parent-time-off-fact"]')
+        .exists(),
+    ).toBe(true);
+    const detailSection = wrapper
+      .findAll("section")
+      .find((section) => section.text().includes(t("workdayCalendarDetails")))!;
+    const dates = detailSection
+      .findAll("time")
+      .map((time) => time.attributes("datetime"));
+    expect(dates).toEqual([
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-17",
+      "2026-11-18",
+    ]);
+    expect(detailSection.text().match(/2026-11-17/g)).toHaveLength(2);
+
+    queueCalendarFacts(backend);
+    await wrapper
+      .get(`button[aria-label="${t("previousMonth")}"]`)
+      .trigger("click");
+    await flushPromises();
+    expect(wrapper.get("h2").text()).toBe("October 2026");
+    expect(wrapper.text()).not.toContain("Morning leave");
+    expect(wrapper.text()).not.toContain("Recorded absence");
+  });
+
+  it("keeps holidays visible when attendance data fails and retries those sources", async () => {
+    const { backend, options } = await setup("/workday-calendar");
+    backend.query(queryResult([exception({ title: "Holiday remains" })]));
+    backend.query(queryError());
+    for (let index = 0; index < 4; index++) backend.query(queryResult([]));
+    backend.get
+      .mockResolvedValueOnce(BackendApiResult.ok([]))
+      .mockResolvedValueOnce(BackendApiResult.ok(["2026-11-18"]));
+    const wrapper = mount(AttendanceWorkdayCalendarPage, options);
+    await flushPromises();
+
+    expect(wrapper.get("h2").text()).toBe("November 2026");
+    expect(wrapper.text()).toContain("Holiday remains");
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      t("workdayCalendarAttendanceLoadFailed"),
+    );
+    expect(wrapper.text()).not.toContain(t("workdayCalendarEmpty"));
+
+    queueCalendarFacts(backend);
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === t("retry"))!
+      .trigger("click");
+    await flushPromises();
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain("2026-11-18");
+  });
+
+  it("links only suggested dates accepted by the create form", async () => {
+    const { backend, options, router } = await setup("/workday-calendar");
+    queueCalendarLoad(backend, [], ["2026-11-16", "2026-11-18"]);
+    const wrapper = mount(AttendanceWorkdayCalendarPage, options);
+    await flushPromises();
+
+    const eligible = wrapper.get(
+      'a[href="/attendance/create?date=2026-11-16"]',
+    );
+    expect(eligible.attributes("aria-label")).toContain("2026-11-16");
+    expect(
+      wrapper.find('a[href="/attendance/create?date=2026-11-18"]').exists(),
+    ).toBe(false);
+    await eligible.trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe(AttendanceRouteName.CREATE);
+    expect(router.currentRoute.value.query.date).toBe("2026-11-16");
+  });
+
+  it("shows prior-year suggestions without a create link", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-17T02:00:00Z"));
+    const { options } = await setup("/workday-calendar");
+    const wrapper = mount(AttendanceWorkdayCalendar, {
+      ...options,
+      props: {
+        month: "2025-11",
+        exceptions: [],
+        entries: [],
+        missedSuggestions: ["2025-11-16"],
+        allDataReady: true,
+      },
+    });
+
+    expect(wrapper.text()).toContain(t("missedCheckInSuggested"));
+    expect(wrapper.find('a[href*="date=2025-11-16"]').exists()).toBe(false);
   });
 });
 

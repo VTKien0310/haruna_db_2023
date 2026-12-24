@@ -22,6 +22,10 @@ import { AttendancePresentationService } from "./AttendancePresentationService";
 import { AttendanceFormService } from "./AttendanceFormService";
 import { t } from "../locales";
 
+const CALENDAR_ENTRY_TABLES = ENTRY_TABLES.filter(
+  (kind) => kind !== "check_in_entries",
+);
+
 export class AttendanceService {
   constructor(
     private readonly backend: BackendPort,
@@ -51,6 +55,7 @@ export class AttendanceService {
         detail: 0,
         missed: 0,
         workdayExceptions: 0,
+        calendarEntries: 0,
       },
       today: "",
       todayEntries: [],
@@ -72,6 +77,9 @@ export class AttendanceService {
       missedStatus: "idle",
       workdayExceptions: [],
       workdayExceptionsStatus: "idle",
+      calendarMonth: "",
+      calendarEntries: [],
+      calendarEntriesStatus: "idle",
       deletingWorkdayException: "",
     };
   }
@@ -202,6 +210,7 @@ export class AttendanceService {
       "detail",
       "missed",
       "workdayExceptions",
+      "calendarEntries",
     ] as const)
       s.requests[key]++;
     s.dashboardStatus = "idle";
@@ -210,6 +219,80 @@ export class AttendanceService {
     s.detailStatus = "idle";
     s.missedStatus = "idle";
     s.workdayExceptionsStatus = "idle";
+    s.calendarEntries = [];
+    s.calendarEntriesStatus = "idle";
+  }
+  async loadCalendarEntries(month: string): Promise<boolean> {
+    const s = useAttendanceStore().state;
+    if (!s.owner) return false;
+    const request = ++s.requests.calendarEntries;
+    s.calendarMonth = month;
+    s.calendarEntries = [];
+    s.calendarEntriesStatus = "loading";
+    const isCurrent = () =>
+      this.current(s) &&
+      request === s.requests.calendarEntries &&
+      s.calendarMonth === month;
+    const fail = () => {
+      if (isCurrent()) {
+        s.calendarEntries = [];
+        s.calendarEntriesStatus = "error";
+      }
+      return false;
+    };
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return fail();
+    const from = `${month}-01`;
+    const to = `${this.presentation.shiftWorkdayCalendarMonth(month, 1)}-01`;
+    try {
+      const groups = await Promise.all(
+        CALENDAR_ENTRY_TABLES.map(async (kind) => ({
+          kind,
+          facts: await this.all((start, end) =>
+            this.backend.spbClient
+              .from(kind)
+              .select("*")
+              .gte("date", from)
+              .lt("date", to)
+              .order("date")
+              .order("id")
+              .range(start, end),
+          ),
+        })),
+      );
+      if (!isCurrent()) return false;
+      if (groups.some(({ facts }) => !facts)) return fail();
+
+      const factsByKey = new Map<string, AttendanceFact>();
+      const parents: Row<"pto_affect_entries">[] = [];
+      for (const { kind, facts } of groups) {
+        if (!facts) return fail();
+        const ids = facts.map(({ id }) => id);
+        for (const fact of facts) factsByKey.set(`${kind}:${fact.id}`, fact);
+        for (let index = 0; index < ids.length; index += 100) {
+          const { data, error } = await this.backend.spbClient
+            .from("pto_affect_entries")
+            .select("*")
+            .eq("owner_id", s.owner)
+            .eq("entry_type", kind)
+            .in("entry_id", ids.slice(index, index + 100));
+          if (!isCurrent()) return false;
+          if (error || !data) return fail();
+          parents.push(...data);
+        }
+      }
+      if (!isCurrent()) return false;
+      s.calendarEntries = parents
+        .map((parent) => ({
+          ...parent,
+          fact:
+            factsByKey.get(`${parent.entry_type}:${parent.entry_id}`) ?? null,
+        }))
+        .filter((entry) => entry.fact !== null);
+      s.calendarEntriesStatus = "ready";
+      return true;
+    } catch {
+      return fail();
+    }
   }
   async loadLedger(year?: string): Promise<boolean> {
     const s = useAttendanceStore().state;

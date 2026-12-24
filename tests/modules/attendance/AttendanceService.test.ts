@@ -46,6 +46,28 @@ describe("AttendanceService", () => {
     ascending: false,
     page: 1,
   };
+  type CalendarEntryKind =
+    | "time_off_entries"
+    | "remote_work_entries"
+    | "work_time_entries"
+    | "leave_work_entries"
+    | "miss_check_in_entries";
+  function calendarParent(kind: CalendarEntryKind, factId: string) {
+    return {
+      id: `parent-${factId}`,
+      owner_id: "owner",
+      entry_id: factId,
+      entry_type: kind,
+      title: `Title ${factId}`,
+      note: "",
+      no_deduction: 0,
+      created_at: "2026-11-17T02:00:00Z",
+      updated_at: "2026-11-17T02:00:00Z",
+    };
+  }
+  function emptyCalendarFactQueries() {
+    for (let i = 0; i < 5; i++) backend.query(queryResult([]));
+  }
   function dashboard() {
     backend.query(queryResult([]));
     backend.query(queryResult([]));
@@ -97,6 +119,10 @@ describe("AttendanceService", () => {
     expect(backend.post).not.toHaveBeenCalled();
   });
   it("uses PATCH with the child ID and invalidates loaded data after editing", async () => {
+    const state = useAttendanceStore().state;
+    state.calendarEntries = [entry()];
+    state.calendarEntriesStatus = "ready";
+    state.requests.calendarEntries = 2;
     backend.query(queryResult([]));
     backend.patch.mockResolvedValue(BackendApiResult.ok({}));
     expect(await service.save(forms.fromEntry(entry()), entry())).toBe(true);
@@ -105,6 +131,9 @@ describe("AttendanceService", () => {
       expect.objectContaining({ date: "2026-11-17", time: "09:00" }),
     );
     expect(useAttendanceStore().state.revision).toBe(1);
+    expect(state.calendarEntries).toEqual([]);
+    expect(state.calendarEntriesStatus).toBe("idle");
+    expect(state.requests.calendarEntries).toBe(3);
   });
   it.each([
     "check_in_already_exists",
@@ -217,6 +246,8 @@ describe("AttendanceService", () => {
       detail: entry(),
       detailTransactions: [transaction()],
       missed: ["2026-11-16"],
+      calendarEntries: [entry()],
+      calendarMonth: "2026-11",
       dashboardStatus: "ready",
       ledgerStatus: "error",
       listStatus: "loading",
@@ -224,6 +255,7 @@ describe("AttendanceService", () => {
       missedStatus: "error",
     });
     previous.requests.missed = 5;
+    previous.requests.calendarEntries = 6;
     service.resetSession("next-owner");
     expect(store.state).toEqual({
       ...initial,
@@ -240,6 +272,7 @@ describe("AttendanceService", () => {
       "entries",
       "detailTransactions",
       "missed",
+      "calendarEntries",
     ] as const) {
       expect(store.state[key]).not.toBe(previous[key]);
     }
@@ -247,6 +280,7 @@ describe("AttendanceService", () => {
     service.resetSession("third-owner");
     expect(store.state.requests).not.toBe(firstReset.requests);
     expect(store.state.missed).not.toBe(firstReset.missed);
+    expect(store.state.calendarEntries).not.toBe(firstReset.calendarEntries);
     expect(store.state.epoch).toBe(initial.epoch + 2);
   });
   it("preserves state and pending request counters for the same account", () => {
@@ -304,6 +338,126 @@ describe("AttendanceService", () => {
     resolve(BackendApiResult.ok(["2026-11-10"]));
     expect(await old).toBe(false);
     expect(useAttendanceStore().state.missed).toEqual(["2026-11-16"]);
+  });
+  it("loads work-date records for the selected month without ordinary check-ins", async () => {
+    const timeOff = { id: "time-off-fact", date: "2026-02-01", type: 0 };
+    const remoteWork = { id: "remote-fact", date: "2026-02-28", type: 1 };
+    const timeOffQuery = backend.query(queryResult([timeOff]));
+    const remoteWorkQuery = backend.query(queryResult([remoteWork]));
+    backend.query(queryResult([]));
+    backend.query(queryResult([]));
+    backend.query(queryResult([]));
+    const timeOffParent = backend.query(
+      queryResult([calendarParent("time_off_entries", timeOff.id)]),
+    );
+    const remoteWorkParent = backend.query(
+      queryResult([calendarParent("remote_work_entries", remoteWork.id)]),
+    );
+
+    expect(await service.loadCalendarEntries("2026-02")).toBe(true);
+
+    expect(timeOffQuery.gte).toHaveBeenCalledWith("date", "2026-02-01");
+    expect(timeOffQuery.lt).toHaveBeenCalledWith("date", "2026-03-01");
+    expect(remoteWorkQuery.gte).toHaveBeenCalledWith("date", "2026-02-01");
+    expect(remoteWorkQuery.lt).toHaveBeenCalledWith("date", "2026-03-01");
+    expect(timeOffParent.eq).toHaveBeenCalledWith("owner_id", "owner");
+    expect(timeOffParent.eq).toHaveBeenCalledWith(
+      "entry_type",
+      "time_off_entries",
+    );
+    expect(timeOffParent.in).toHaveBeenCalledWith("entry_id", [timeOff.id]);
+    expect(remoteWorkParent.eq).toHaveBeenCalledWith("owner_id", "owner");
+    expect(remoteWorkParent.in).toHaveBeenCalledWith("entry_id", [
+      remoteWork.id,
+    ]);
+    expect(backend.spbClient.from.mock.calls).not.toContainEqual([
+      "check_in_entries",
+    ]);
+    expect(useAttendanceStore().state.calendarEntries).toEqual([
+      expect.objectContaining({
+        entry_type: "time_off_entries",
+        entry_id: timeOff.id,
+        fact: timeOff,
+      }),
+      expect.objectContaining({
+        entry_type: "remote_work_entries",
+        entry_id: remoteWork.id,
+        fact: remoteWork,
+      }),
+    ]);
+    expect(useAttendanceStore().state.calendarMonth).toBe("2026-02");
+    expect(useAttendanceStore().state.calendarEntriesStatus).toBe("ready");
+  });
+  it("batches parent lookups and handles leap-month boundaries", async () => {
+    const facts = Array.from({ length: 101 }, (_, index) => ({
+      id: `fact-${index}`,
+      date: "2024-02-29",
+      type: 0,
+    }));
+    const factQuery = backend.query(queryResult(facts));
+    for (let i = 0; i < 4; i++) backend.query(queryResult([]));
+    const firstParents = backend.query(
+      queryResult(
+        facts
+          .slice(0, 100)
+          .map(({ id }) => calendarParent("time_off_entries", id)),
+      ),
+    );
+    const secondParents = backend.query(
+      queryResult([calendarParent("time_off_entries", facts[100].id)]),
+    );
+
+    expect(await service.loadCalendarEntries("2024-02")).toBe(true);
+
+    expect(factQuery.gte).toHaveBeenCalledWith("date", "2024-02-01");
+    expect(factQuery.lt).toHaveBeenCalledWith("date", "2024-03-01");
+    expect(firstParents.in).toHaveBeenCalledWith(
+      "entry_id",
+      facts.slice(0, 100).map(({ id }) => id),
+    );
+    expect(secondParents.in).toHaveBeenCalledWith("entry_id", [facts[100].id]);
+    expect(useAttendanceStore().state.calendarEntries).toHaveLength(101);
+  });
+  it.each(["fact", "parent"] as const)(
+    "keeps load failures retryable after a %s query fails",
+    async (failure) => {
+      if (failure === "fact") {
+        backend.query(queryError());
+        for (let i = 0; i < 4; i++) backend.query(queryResult([]));
+      } else {
+        backend.query(
+          queryResult([{ id: "fact", date: "2026-02-10", type: 0 }]),
+        );
+        for (let i = 0; i < 4; i++) backend.query(queryResult([]));
+        backend.query(queryError());
+      }
+
+      expect(await service.loadCalendarEntries("2026-02")).toBe(false);
+      expect(useAttendanceStore().state.calendarEntriesStatus).toBe("error");
+
+      emptyCalendarFactQueries();
+      expect(await service.loadCalendarEntries("2026-02")).toBe(true);
+      expect(useAttendanceStore().state.calendarEntriesStatus).toBe("ready");
+      expect(useAttendanceStore().state.calendarEntries).toEqual([]);
+    },
+  );
+  it("discards stale month and account responses", async () => {
+    backend.query(queryError());
+    for (let i = 0; i < 4; i++) backend.query(queryResult([]));
+    emptyCalendarFactQueries();
+    const oldMonth = service.loadCalendarEntries("2026-01");
+    const newMonth = service.loadCalendarEntries("2026-02");
+    expect(await oldMonth).toBe(false);
+    expect(await newMonth).toBe(true);
+    expect(useAttendanceStore().state.calendarMonth).toBe("2026-02");
+    expect(useAttendanceStore().state.calendarEntriesStatus).toBe("ready");
+
+    emptyCalendarFactQueries();
+    const oldAccount = service.loadCalendarEntries("2026-01");
+    service.resetSession("next-owner");
+    expect(await oldAccount).toBe(false);
+    expect(useAttendanceStore().state.owner).toBe("next-owner");
+    expect(useAttendanceStore().state.calendarEntries).toEqual([]);
   });
   it("reconciles a duplicate quick check-in with the saved arrival", async () => {
     dashboard();

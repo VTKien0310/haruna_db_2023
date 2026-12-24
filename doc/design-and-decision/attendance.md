@@ -212,7 +212,7 @@ when it returns to the foreground and when the company date changes. Failed read
 show retry states, and failed writes preserve the form. The application tests use
 fake backends; they do not validate deployed RLS or API accounting.
 
-### Workday-exception calendar
+### Workday calendar
 
 Every authenticated user can open a separate read-only workday calendar without
 `MANAGE_WORKDAY_EXCEPTIONS`. The calendar uses each exception's effective work
@@ -220,10 +220,32 @@ Every authenticated user can open a separate read-only workday calendar without
 view. It opens on the current company month and supports January 2026 through
 December of the current company year; future months in that year remain visible.
 Past, current, and future dates have distinct presentations using the company
-date. Each entry shows its title, holiday or added-workday type, and full-day or
-shift period, including both matching half-shift entries when they share a date.
+date. Each exception shows its title, holiday or added-workday type, and full-day
+or shift period, including both matching half-shift exceptions when they share a date.
 The calendar reuses the authenticated Supabase read and does not expose creation
 or deletion controls.
+
+The calendar also shows the signed-in user's time off, remote work, late or early
+coverage, temporary absence, and system-recorded missed check-ins. Ordinary
+check-ins stay hidden. Attendance entries use their fact's work date, and only
+records from the selected month are loaded. The details list combines exceptions,
+records, and missed-check-in suggestions in date order; selecting a record opens
+its existing detail page.
+
+Missed-check-in suggestions are the exact dates returned by
+`GET /api/attendance/missed-check-ins`; the frontend does not infer that the list
+is complete. A system-recorded missed check-in replaces a suggestion for the same
+date. A suggested date links to a check-in form with that date prefilled only when
+the form accepts it (a valid date in the current company year, no later than
+today). Other returned dates remain informational. Re-entering the create page
+with an eligible date recreates the form so an old draft cannot override the
+prefill.
+
+Exception failures retain the existing full-page error and retry. Monthly records
+and missed-check-in suggestions load independently; either failure keeps the
+calendar visible with an inline error and retry. The empty calendar message is
+shown only after all three sources load successfully. Changing months never
+shows records from the previous month.
 
 ### Workday-exception management
 

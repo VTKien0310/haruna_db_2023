@@ -83,15 +83,31 @@ export class AttendancePresentationService {
   workdayCalendarWeeks(
     month: string,
     exceptions: Row<"workday_exceptions">[],
+    entries: AttendanceEntry[] = [],
+    missedSuggestions: string[] = [],
   ): (WorkdayCalendarDay | null)[][] {
     const start = dayjs.utc(`${month}-01`);
     const today = this.now().format("YYYY-MM-DD");
     const byDate = new Map<string, Row<"workday_exceptions">[]>();
+    const entriesByDate = new Map<string, AttendanceEntry[]>();
+    const recordedMissedDates = new Set<string>();
     for (const exception of exceptions) {
       const rows = byDate.get(exception.date) ?? [];
       rows.push(exception);
       byDate.set(exception.date, rows);
     }
+    for (const entry of entries) {
+      const date = entry.fact?.date;
+      if (!date || entry.entry_type === "check_in_entries") continue;
+      const rows = entriesByDate.get(date) ?? [];
+      rows.push(entry);
+      entriesByDate.set(date, rows);
+      if (entry.entry_type === "miss_check_in_entries")
+        recordedMissedDates.add(date);
+    }
+    const suggestions = new Set(
+      missedSuggestions.filter((date) => !recordedMissedDates.has(date)),
+    );
     const cells: (WorkdayCalendarDay | null)[] = Array.from(
       { length: (start.day() + 6) % 7 },
       () => null,
@@ -103,6 +119,8 @@ export class AttendancePresentationService {
         day,
         status: date < today ? "past" : date === today ? "today" : "future",
         exceptions: byDate.get(date) ?? [],
+        entries: entriesByDate.get(date) ?? [],
+        missedSuggestions: suggestions.has(date) ? [date] : [],
       });
     }
     while (cells.length % 7) cells.push(null);
