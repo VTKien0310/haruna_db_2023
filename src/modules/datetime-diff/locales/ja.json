@@ -1,0 +1,39 @@
+{
+  "elements": {
+    "datetimeDiff": "日時の差",
+    "pageTitle": "日時の差",
+    "mode": "入力モード",
+    "date": "日付",
+    "datetime": "日付と時刻",
+    "start": "開始",
+    "end": "終了",
+    "startDate": "開始日",
+    "startDateTime": "開始日時",
+    "endDate": "終了日",
+    "endDateTime": "終了日時",
+    "startTimezone": "開始のタイムゾーン",
+    "endTimezone": "終了のタイムゾーン",
+    "timezoneAwareResult": "タイムゾーンを考慮した結果",
+    "wallClockResult": "入力時刻による結果",
+    "calendarBreakdown": "カレンダー上の内訳",
+    "totals": "合計",
+    "years": "年",
+    "months": "か月",
+    "days": "日",
+    "hours": "時間",
+    "minutes": "分",
+    "seconds": "秒",
+    "weeks": "週",
+    "directionAfter": "終了は開始より後です",
+    "directionBefore": "終了は開始より前です",
+    "directionSame": "開始と終了は同じです",
+    "copyResult": "結果をコピー"
+  },
+  "messages": {
+    "invalidValue": "{field}に有効な日付または時刻を入力してください。",
+    "dstGap": "夏時間の切り替えにより、選択したタイムゾーンでは{field}の時刻は存在しません。",
+    "resultUnavailable": "選択したタイムゾーンにこの現地時刻が存在しないため、結果を表示できません。",
+    "copied": "結果をクリップボードにコピーしました。",
+    "copyFailed": "結果をコピーできませんでした。"
+  }
+}

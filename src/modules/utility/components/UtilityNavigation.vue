@@ -7,6 +7,8 @@ import {
   HSidebarItemContent,
   HSidebarItemTitle,
 } from "@/libs/ui";
+import { DatetimeDiffRouteName } from "@/modules/datetime-diff/DatetimeDiffRouter";
+import { t as datetimeDiffT } from "@/modules/datetime-diff/locales";
 import { TimezoneRouteName } from "@/modules/timezone/TimezoneRouter";
 import { t as timezoneT } from "@/modules/timezone/locales";
 import { WorldClockRouteName } from "@/modules/world-clock/WorldClockRouter";
@@ -30,6 +32,10 @@ watch(
 );
 
 const links = computed(() => [
+  {
+    name: DatetimeDiffRouteName.DATETIME_DIFF,
+    label: datetimeDiffT("elements.datetimeDiff"),
+  },
   { name: TimezoneRouteName.TIMEZONE, label: timezoneT("elements.timezone") },
   {
     name: WorldClockRouteName.WORLD_CLOCK,

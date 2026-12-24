@@ -382,16 +382,13 @@ export class TimezoneConversionService {
     );
   }
 
-  private getZonedWallClock(
-    epochMilliseconds: number,
-    timezone: string,
-  ): Dayjs {
+  getZonedWallClock(epochMilliseconds: number, timezone: string): Dayjs {
     return dayjs
       .utc(epochMilliseconds)
       .add(this.getTimezoneOffset(epochMilliseconds, timezone), "minute");
   }
 
-  private resolveZonedWallClock(
+  resolveZonedWallClock(
     wallClock: Dayjs,
     timezone: string,
     expectedOffsetMinutes: number | null = null,
