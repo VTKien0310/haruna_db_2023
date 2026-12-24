@@ -19,6 +19,7 @@ export const useAttendanceStore = defineStore("attendance", () => {
       detail: 0,
       missed: 0,
       workdayExceptions: 0,
+      calendarEntries: 0,
     },
     today: "",
     todayEntries: [] as AttendanceEntry[],
@@ -40,6 +41,9 @@ export const useAttendanceStore = defineStore("attendance", () => {
     missedStatus: "idle" as LoadStatus,
     workdayExceptions: [] as Row<"workday_exceptions">[],
     workdayExceptionsStatus: "idle" as LoadStatus,
+    calendarMonth: "",
+    calendarEntries: [] as AttendanceEntry[],
+    calendarEntriesStatus: "idle" as LoadStatus,
     deletingWorkdayException: "",
   });
   return { state };

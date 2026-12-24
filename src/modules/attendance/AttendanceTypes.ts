@@ -18,6 +18,8 @@ export interface WorkdayCalendarDay {
   day: number;
   status: WorkdayCalendarDayStatus;
   exceptions: Row<"workday_exceptions">[];
+  entries: AttendanceEntry[];
+  missedSuggestions: string[];
 }
 
 export type AttendanceFact = {

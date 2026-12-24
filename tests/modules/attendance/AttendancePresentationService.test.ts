@@ -159,6 +159,44 @@ describe("AttendancePresentationService workday calendar", () => {
     ).not.toContain("outside");
   });
 
+  it("groups records by work date and removes suggestions covered by system records", () => {
+    const timeOff = entry({
+      id: "time-off-parent",
+      entry_type: "time_off_entries",
+      created_at: "2026-11-01T00:00:00Z",
+      fact: { id: "time-off-fact", date: "2026-11-17", type: 1 },
+    });
+    const missed = entry({
+      id: "missed-parent",
+      entry_type: "miss_check_in_entries",
+      title: "Recorded missed check-in",
+      fact: {
+        id: "missed-fact",
+        date: "2026-11-18",
+        penalty: 480,
+      },
+    });
+    const ordinaryCheckIn = entry({
+      id: "ordinary-check-in",
+      fact: { id: "check-in-fact", date: "2026-11-19", time: "09:00" },
+    });
+    const weeks = display.workdayCalendarWeeks(
+      "2026-11",
+      [],
+      [timeOff, missed, ordinaryCheckIn],
+      ["2026-11-17", "2026-11-18", "2026-11-18", "2026-11-19", "2026-12-01"],
+    );
+    const days = weeks.flat().filter((day) => day !== null);
+    const day = (date: string) => days.find((item) => item.date === date)!;
+
+    expect(day("2026-11-17").entries).toEqual([timeOff]);
+    expect(day("2026-11-17").missedSuggestions).toEqual(["2026-11-17"]);
+    expect(day("2026-11-18").entries).toEqual([missed]);
+    expect(day("2026-11-18").missedSuggestions).toEqual([]);
+    expect(day("2026-11-19").entries).toEqual([]);
+    expect(day("2026-11-19").missedSuggestions).toEqual(["2026-11-19"]);
+  });
+
   it("handles leap months and transitions across calendar years", () => {
     const leapDays = display
       .workdayCalendarWeeks("2028-02", [])

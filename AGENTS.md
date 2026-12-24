@@ -67,8 +67,11 @@ backend, or development server are needed or permitted for this suite.
 - Use dayjs with the UTC plugin for all date handling.
 - Naming: `{Module}Page.vue`, descriptive component names,
   `{Module}{Action}Service.ts`, `{Module}Store.ts`, `{Module}Router.ts` with
-  `{Module}RouteName`, `{Module}Entities.ts` for interfaces/enums/constants,
-  `{Module}Types.ts` for DTOs/form types, and `{Module}ServiceContainer.ts`.
+  `{Module}RouteName`, `{Module}Entities.ts` for definitions that model
+  business, database, or API entities, `{Module}Types.ts` for definitions used
+  by forms, DTOs, UI, and other purposes, and `{Module}ServiceContainer.ts`.
+  Decide by purpose, not by kind: interfaces, enums, type aliases, and
+  constants go wherever their purpose places them.
   Use dot-separated route names (`gallery.list`), kebab-case store IDs (`gallery-list`), and `SCREAMING_SNAKE_CASE`
   constants.
 
