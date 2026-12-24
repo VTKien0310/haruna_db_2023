@@ -1,0 +1,39 @@
+{
+  "elements": {
+    "datetimeDiff": "Khoảng cách ngày giờ",
+    "pageTitle": "Khoảng cách ngày giờ",
+    "mode": "Chế độ nhập",
+    "date": "Ngày",
+    "datetime": "Ngày và giờ",
+    "start": "Bắt đầu",
+    "end": "Kết thúc",
+    "startDate": "Ngày bắt đầu",
+    "startDateTime": "Ngày và giờ bắt đầu",
+    "endDate": "Ngày kết thúc",
+    "endDateTime": "Ngày và giờ kết thúc",
+    "startTimezone": "Múi giờ bắt đầu",
+    "endTimezone": "Múi giờ kết thúc",
+    "timezoneAwareResult": "Kết quả theo múi giờ",
+    "wallClockResult": "Kết quả theo giờ hiển thị",
+    "calendarBreakdown": "Chi tiết theo lịch",
+    "totals": "Tổng thời gian",
+    "years": "Năm",
+    "months": "Tháng",
+    "days": "Ngày",
+    "hours": "Giờ",
+    "minutes": "Phút",
+    "seconds": "Giây",
+    "weeks": "Tuần",
+    "directionAfter": "Kết thúc sau Bắt đầu",
+    "directionBefore": "Kết thúc trước Bắt đầu",
+    "directionSame": "Bắt đầu và Kết thúc trùng nhau",
+    "copyResult": "Sao chép kết quả"
+  },
+  "messages": {
+    "invalidValue": "Hãy nhập ngày hoặc giờ hợp lệ cho {field}.",
+    "dstGap": "Thời gian {field} không tồn tại trong múi giờ này do thay đổi giờ mùa hè.",
+    "resultUnavailable": "Không có kết quả vì giờ địa phương này không tồn tại trong múi giờ đã chọn.",
+    "copied": "Đã sao chép kết quả.",
+    "copyFailed": "Không thể sao chép kết quả."
+  }
+}

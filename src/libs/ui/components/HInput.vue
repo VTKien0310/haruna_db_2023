@@ -12,6 +12,14 @@ import HFieldFrame from "./HFieldFrame.vue";
 import { FieldService } from "../services/FormService";
 import { FORM_KEY, type HInputProps } from "../types/UiTypes";
 
+const NATIVE_DATE_TIME_TYPES = new Set([
+  "date",
+  "datetime-local",
+  "time",
+  "month",
+  "week",
+]);
+
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<HInputProps>(), {
   modelValue: "",
@@ -41,6 +49,12 @@ const field = new FieldService({
 const unregister = inject(FORM_KEY, undefined)?.register(field);
 onUnmounted(() => unregister?.());
 const errors = computed(() => field.visibleErrors);
+// Native date and time segments can be visible even when the value is empty.
+const floatLabel = computed(
+  () =>
+    Boolean(props.modelValue) ||
+    NATIVE_DATE_TIME_TYPES.has(props.type.toLowerCase()),
+);
 const describedBy = () =>
   [
     attrs["aria-describedby"],
@@ -74,7 +88,7 @@ defineExpose({
     :loading="loading"
     :disabled="disabled"
     :readonly="readonly"
-    :filled="Boolean(modelValue)"
+    :filled="floatLabel"
     :count="counter ? modelValue.length : undefined"
   >
     <input

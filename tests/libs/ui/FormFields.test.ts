@@ -128,6 +128,30 @@ describe("HForm and fields", () => {
     expect(first.emitted("update:modelValue")).toEqual([["hello"]]);
     expect((second.get("input").element as HTMLInputElement).value).toBe("");
   });
+  it.each(["date", "datetime-local", "time", "month", "week", "DATE"])(
+    "floats the label for an empty %s input and updates it when the type changes",
+    async (type) => {
+      const wrapper = mount(HInput, {
+        ...appMountOptions(),
+        props: { type: "text", label: "Start" },
+      });
+      try {
+        const frame = wrapper.get(".h-field-control");
+        const input = wrapper.get("input");
+        expect(frame.classes()).not.toContain("h-field-filled");
+
+        await wrapper.setProps({ type });
+        expect(input.element.value).toBe("");
+        expect(frame.classes()).toContain("h-field-filled");
+        expect(wrapper.get("label").attributes("for")).toBe(input.element.id);
+
+        await wrapper.setProps({ type: "text" });
+        expect(frame.classes()).not.toContain("h-field-filled");
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
   it("renders readonly/disabled/loading states and textarea row constraints", async () => {
     const wrapper = mount(HTextarea, {
       ...appMountOptions(),

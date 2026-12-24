@@ -1,0 +1,39 @@
+{
+  "elements": {
+    "datetimeDiff": "Datetime difference",
+    "pageTitle": "Datetime difference",
+    "mode": "Input mode",
+    "date": "Date",
+    "datetime": "Date & time",
+    "start": "Start",
+    "end": "End",
+    "startDate": "Start date",
+    "startDateTime": "Start date and time",
+    "endDate": "End date",
+    "endDateTime": "End date and time",
+    "startTimezone": "Start timezone",
+    "endTimezone": "End timezone",
+    "timezoneAwareResult": "Timezone-aware result",
+    "wallClockResult": "Wall-clock result",
+    "calendarBreakdown": "Calendar breakdown",
+    "totals": "Totals",
+    "years": "Years",
+    "months": "Months",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "weeks": "Weeks",
+    "directionAfter": "End is after Start",
+    "directionBefore": "End is before Start",
+    "directionSame": "Start and End are the same",
+    "copyResult": "Copy results"
+  },
+  "messages": {
+    "invalidValue": "Enter a valid date or time for {field}.",
+    "dstGap": "The {field} time does not exist in this timezone because of a daylight saving time change.",
+    "resultUnavailable": "Unavailable because this local time does not exist in the selected timezone.",
+    "copied": "Results copied to clipboard.",
+    "copyFailed": "Could not copy the results."
+  }
+}
