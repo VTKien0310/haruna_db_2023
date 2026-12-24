@@ -17,8 +17,14 @@ type BackendApiErrorContent = {
   };
 };
 
+/**
+ * Envelope success flag. The backend API serializes it as the integer `1`/`0`;
+ * older deployments send the boolean `true`/`false`.
+ */
+type BackendApiFlag = boolean | 0 | 1;
+
 type BackendApiResponse<T> = {
-  ok: boolean;
+  ok: BackendApiFlag;
   content: T | BackendApiErrorContent;
 };
 
@@ -42,6 +48,16 @@ function isBackendApiErrorContent(
     typeof fields.message === "string" &&
     typeof fields.path === "string"
   );
+}
+
+/**
+ * Checks whether an envelope `ok` flag marks a successful response,
+ * accepting both the integer `1` and the boolean `true`.
+ *
+ * @param ok
+ */
+function isBackendApiOk(ok: unknown): boolean {
+  return ok === true || ok === 1;
 }
 
 class BackendApiResult<T, E> {
@@ -103,6 +119,6 @@ class BackendApiResult<T, E> {
   }
 }
 
-export type { BackendApiResponse, BackendApiErrorContent };
+export type { BackendApiResponse, BackendApiErrorContent, BackendApiFlag };
 
-export { isBackendApiErrorContent, BackendApiResult };
+export { isBackendApiErrorContent, isBackendApiOk, BackendApiResult };
