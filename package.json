@@ -22,7 +22,7 @@
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
-    "@floating-ui/vue": "^2.0.1",
+    "@floating-ui/vue": "^2.0.2",
     "@ionic/vue": "^9.0.16",
     "@ionic/vue-router": "^9.0.16",
     "@supabase/supabase-js": "^2.117.3",
@@ -34,7 +34,7 @@
     "firebase": "^13.0.0",
     "pinia": "^4.0.3",
     "pwa-asset-generator": "^8.1.7",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-chartjs": "^5.3.7",
     "vue-router": "^5.4.0"
   },
