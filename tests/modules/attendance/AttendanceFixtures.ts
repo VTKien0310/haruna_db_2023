@@ -5,7 +5,9 @@ import {
 import type { AttendanceEntry } from "@/modules/attendance/AttendanceTypes";
 import type {
   PtoBank,
+  PtoSavingsForecast,
   PtoTransaction,
+  PtoUsageForecast,
 } from "@/modules/attendance/AttendanceEntities";
 export const bank = (overrides: Partial<PtoBank> = {}): PtoBank => ({
   id: "bank",
@@ -59,5 +61,34 @@ export const exception = (
   title: "Holiday",
   created_at: "",
   updated_at: "",
+  ...overrides,
+});
+
+export const usageForecast = (
+  overrides: Partial<PtoUsageForecast> = {},
+): PtoUsageForecast => ({
+  year: 2026,
+  as_of: "2026-11-17",
+  window_start: "2026-01-01",
+  elapsed_workdays: 220,
+  remaining_workdays: 30,
+  total_budget: 4800,
+  used: 1200,
+  remaining_balance: 3600,
+  average_usage: { per_workday: 5.45, per_week: 27.25, per_month: 118.64 },
+  projected_year_end_balance: 3436,
+  on_track: 1,
+  budget_exhausted: 0,
+  recommended_usage: null,
+  ...overrides,
+});
+
+export const savingsForecast = (
+  overrides: Partial<PtoSavingsForecast> = {},
+): PtoSavingsForecast => ({
+  ...usageForecast(),
+  target_balance: 1680,
+  target_reachable: 1,
+  recommended_usage: { per_workday: 9.5, per_week: 47.5, per_month: 206.83 },
   ...overrides,
 });

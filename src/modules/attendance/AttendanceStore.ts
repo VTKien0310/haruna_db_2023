@@ -3,7 +3,9 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import {
   type PtoBank,
+  type PtoSavingsForecast,
   type PtoTransaction,
+  type PtoUsageForecast,
   type Row,
 } from "./AttendanceEntities";
 export const useAttendanceStore = defineStore("attendance", () => {
@@ -20,12 +22,18 @@ export const useAttendanceStore = defineStore("attendance", () => {
       missed: 0,
       workdayExceptions: 0,
       calendarEntries: 0,
+      forecast: 0,
+      savings: 0,
     },
     today: "",
     todayEntries: [] as AttendanceEntry[],
     exceptions: [] as Row<"workday_exceptions">[],
     workStart: "",
     bank: null as PtoBank | null,
+    forecast: null as PtoUsageForecast | null,
+    forecastStatus: "idle" as LoadStatus,
+    savingsForecast: null as PtoSavingsForecast | null,
+    savingsStatus: "idle" as LoadStatus,
     dashboardStatus: "idle" as LoadStatus,
     banks: [] as PtoBank[],
     year: "",

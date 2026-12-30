@@ -212,6 +212,34 @@ when it returns to the foreground and when the company date changes. Failed read
 show retry states, and failed writes preserve the form. The application tests use
 fake backends; they do not validate deployed RLS or API accounting.
 
+### PTO forecast
+
+The current-year forecast reads `GET /api/pto/banks/current/forecast`. A target
+balance uses `POST /api/pto/banks/current/savings-forecast`. The dashboard loads
+the forecast separately from check-in, and reloads it after a quick check-in
+finishes. A forecast failure does not disable check-in.
+
+Both endpoints use minutes. The UI accepts a target in days at half-day steps;
+one day is 480 minutes and one half day is 240 minutes. The API accounts for the
+scheduled work calendar and leave already booked in the future. The UI does not
+model new leave dates. It blocks a target above the loaded balance, while the
+API's `target_reachable` value remains final if the balance changes before the
+request completes. If the target is out of reach, the page keeps the submitted
+target and the balance from that calculation visible while it refreshes the
+current forecast. If the refresh fails, retry it before calculating another
+target.
+
+The UI rounds average usage rates to the nearest tenth of a minute below one hour
+and recommended maximum rates down. Rates of one hour or more use whole minutes.
+A positive rate below one tenth of a minute displays as `<0.1m`, not zero.
+The API can return a negative remaining or projected balance. The UI shows that
+value as returned, although the employee account described in section 5 never
+falls below zero. This difference remains until the API accounting is reconciled.
+
+Forecasts stay in memory, clear on account changes, and invalidate after
+attendance writes. Unused PTO still carries into later years and does not expire,
+as section 5 states.
+
 ### Workday calendar
 
 Every authenticated user can open a separate read-only workday calendar without
