@@ -13,7 +13,13 @@ import {
   queryError,
 } from "../../fakes/BackendFake";
 import { makeModal, makeToast } from "../../fakes/Collaborators";
-import { entry, bank, transaction } from "./AttendanceFixtures";
+import {
+  entry,
+  bank,
+  transaction,
+  savingsForecast,
+  usageForecast,
+} from "./AttendanceFixtures";
 import { t } from "@/modules/attendance/locales";
 const display = new AttendancePresentationService();
 const forms = new AttendanceFormService(display);
@@ -123,6 +129,10 @@ describe("AttendanceService", () => {
     state.calendarEntries = [entry()];
     state.calendarEntriesStatus = "ready";
     state.requests.calendarEntries = 2;
+    state.forecast = usageForecast();
+    state.forecastStatus = "ready";
+    state.savingsForecast = savingsForecast();
+    state.savingsStatus = "ready";
     backend.query(queryResult([]));
     backend.patch.mockResolvedValue(BackendApiResult.ok({}));
     expect(await service.save(forms.fromEntry(entry()), entry())).toBe(true);
@@ -134,6 +144,12 @@ describe("AttendanceService", () => {
     expect(state.calendarEntries).toEqual([]);
     expect(state.calendarEntriesStatus).toBe("idle");
     expect(state.requests.calendarEntries).toBe(3);
+    expect(state.forecast).toBeNull();
+    expect(state.forecastStatus).toBe("idle");
+    expect(state.requests.forecast).toBe(1);
+    expect(state.savingsForecast).toBeNull();
+    expect(state.savingsStatus).toBe("idle");
+    expect(state.requests.savings).toBe(1);
   });
   it.each([
     "check_in_already_exists",
@@ -302,11 +318,19 @@ describe("AttendanceService", () => {
     );
     const pending = service.loadMissed();
     useAttendanceStore().state.banks = [bank()];
+    useAttendanceStore().state.forecast = usageForecast();
+    useAttendanceStore().state.forecastStatus = "ready";
+    useAttendanceStore().state.savingsForecast = savingsForecast();
+    useAttendanceStore().state.savingsStatus = "ready";
     service.resetSession("next-owner");
     resolve(BackendApiResult.ok(["2026-11-16"]));
     expect(await pending).toBe(false);
     expect(useAttendanceStore().state.missed).toEqual([]);
     expect(useAttendanceStore().state.banks).toEqual([]);
+    expect(useAttendanceStore().state.forecast).toBeNull();
+    expect(useAttendanceStore().state.forecastStatus).toBe("idle");
+    expect(useAttendanceStore().state.savingsForecast).toBeNull();
+    expect(useAttendanceStore().state.savingsStatus).toBe("idle");
     expect(useAttendanceStore().state.owner).toBe("next-owner");
   });
   it("handles missed-date failure and retry", async () => {

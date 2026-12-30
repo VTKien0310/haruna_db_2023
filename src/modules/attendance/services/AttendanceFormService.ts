@@ -249,4 +249,24 @@ export class AttendanceFormService {
       title: f.title.trim(),
     };
   }
+
+  validatePtoTarget(days: string, remainingBalance: number): string {
+    const value = days.trim();
+    if (!value) return t("ptoTargetRequired");
+    const amount = Number(value);
+    const minutes = amount * 480;
+    if (
+      !Number.isFinite(amount) ||
+      amount < 0 ||
+      !Number.isInteger(amount * 2) ||
+      !Number.isSafeInteger(minutes)
+    )
+      return t("ptoTargetInvalid");
+    if (minutes > remainingBalance) return t("ptoTargetAboveBalance");
+    return "";
+  }
+
+  ptoTargetMinutes(days: string): number {
+    return Number(days) * 480;
+  }
 }

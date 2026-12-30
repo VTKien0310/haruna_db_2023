@@ -7,18 +7,21 @@ import AttendanceEntryForm from "@/modules/attendance/components/AttendanceEntry
 import AttendanceBankSummary from "@/modules/attendance/components/AttendanceBankSummary.vue";
 import AttendanceNavigation from "@/modules/attendance/components/AttendanceNavigation.vue";
 import AttendanceDashboard from "@/modules/attendance/components/AttendanceDashboard.vue";
+import AttendanceForecastCard from "@/modules/attendance/components/AttendanceForecastCard.vue";
 import { useAttendanceStore } from "@/modules/attendance/AttendanceStore";
+import { AttendanceForecastService } from "@/modules/attendance/services/AttendanceForecastService";
 import { AttendanceService } from "@/modules/attendance/services/AttendanceService";
 import { appMountOptions } from "../../support/mountApp";
 import { makeBackendFake, queryResult } from "../../fakes/BackendFake";
 import { makeModal, makeToast } from "../../fakes/Collaborators";
 import { BackendApiResult } from "@/ports/backend/BackendPortTypes";
-import { bank, entry } from "./AttendanceFixtures";
+import { bank, entry, usageForecast } from "./AttendanceFixtures";
 import { t } from "@/modules/attendance/locales";
 const display = new AttendancePresentationService();
 const forms = new AttendanceFormService(display);
 const dependencies = vi.hoisted(() => ({
   service: null as AttendanceService | null,
+  forecastService: null as AttendanceForecastService | null,
 }));
 vi.mock("@/modules/attendance/AttendanceServiceContainer", async () => {
   const { AttendancePresentationService } =
@@ -30,8 +33,46 @@ vi.mock("@/modules/attendance/AttendanceServiceContainer", async () => {
     useAttendanceFormService: () =>
       new AttendanceFormService(new AttendancePresentationService()),
     useAttendanceService: () => dependencies.service,
+    useAttendanceForecastService: () => dependencies.forecastService,
   };
 });
+function configureAttendanceServices(
+  backend: ReturnType<typeof makeBackendFake>,
+) {
+  const service = new AttendanceService(
+    backend.port,
+    makeToast().service,
+    display,
+    forms,
+    makeModal().service,
+  );
+  const forecastService = new AttendanceForecastService(backend.port, forms);
+  dependencies.service = service;
+  dependencies.forecastService = forecastService;
+  service.resetSession("owner");
+  return { service, forecastService };
+}
+async function mountDashboard(active: boolean) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: "/",
+        name: "home",
+        component: { template: "<div />" },
+      },
+      {
+        path: "/attendance/pto/forecast",
+        name: "attendance.pto-forecast",
+        component: { template: "<div />" },
+      },
+    ],
+  });
+  await router.push("/");
+  const options = appMountOptions();
+  options.global.plugins.push(router);
+  return mount(AttendanceDashboard, { ...options, props: { active } });
+}
 describe("AttendanceComponents", () => {
   it("shows missing banks separately from zero and renders original balances", () => {
     const wrapper = mount(AttendanceBankSummary, {
@@ -127,19 +168,10 @@ describe("AttendanceComponents", () => {
     expect(wrapper.emitted("saved")).toHaveLength(1);
   });
   it("shows unavailable and loading dashboard states with disabled action", async () => {
-    dependencies.service = new AttendanceService(
-      makeBackendFake().port,
-      makeToast().service,
-      display,
-      forms,
-      makeModal().service,
-    );
+    configureAttendanceServices(makeBackendFake());
     const store = useAttendanceStore();
     store.state.dashboardStatus = "error";
-    const wrapper = mount(AttendanceDashboard, {
-      ...appMountOptions(),
-      props: { active: false },
-    });
+    const wrapper = await mountDashboard(false);
     expect(wrapper.text()).toContain(t("loadFailed"));
     expect(wrapper.findAll("button")[0].attributes("disabled")).toBeDefined();
     store.state.dashboardStatus = "loading";
@@ -147,13 +179,7 @@ describe("AttendanceComponents", () => {
     expect(wrapper.text()).toContain(t("loading"));
   });
   it("alerts when not checked in yet, spans the check-in button full-width, and centers PTO cards on mobile", async () => {
-    dependencies.service = new AttendanceService(
-      makeBackendFake().port,
-      makeToast().service,
-      display,
-      forms,
-      makeModal().service,
-    );
+    configureAttendanceServices(makeBackendFake());
     const store = useAttendanceStore();
     store.state.dashboardStatus = "ready";
     store.state.today = "2026-11-17";
@@ -161,10 +187,7 @@ describe("AttendanceComponents", () => {
     store.state.exceptions = [];
     store.state.todayEntries = [];
     store.state.bank = bank();
-    const wrapper = mount(AttendanceDashboard, {
-      ...appMountOptions(),
-      props: { active: false },
-    });
+    const wrapper = await mountDashboard(false);
     const alert = wrapper.get('[role="alert"]');
     expect(alert.text()).toContain(t("required"));
     expect(alert.classes()).toContain("bg-error-container");
@@ -190,6 +213,112 @@ describe("AttendanceComponents", () => {
     expect(checkedInStatus.text()).toContain("09:00");
     expect(checkedInStatus.classes()).not.toContain("bg-error-container");
   });
+  it("shows the year-end projection and opens the forecast page", async () => {
+    const backend = makeBackendFake();
+    configureAttendanceServices(backend);
+    const store = useAttendanceStore();
+    store.state.forecastStatus = "ready";
+    store.state.forecast = usageForecast();
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: "/home",
+          name: "home",
+          component: { template: "<div />" },
+        },
+        {
+          path: "/forecast",
+          name: "attendance.pto-forecast",
+          component: { template: "<div />" },
+        },
+      ],
+    });
+    await router.push("/home");
+    const options = appMountOptions();
+    options.global.plugins.push(router);
+    const wrapper = mount(AttendanceForecastCard, options);
+
+    expect(wrapper.text()).toContain("7d 1h 16m");
+    expect(wrapper.text()).toContain(t("forecastOnTrack"));
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === t("openForecast"))!
+      .trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("attendance.pto-forecast");
+    store.state.forecast = null;
+    await flushPromises();
+    expect(wrapper.text()).toContain(t("noBank"));
+  });
+  it("keeps check-in available and retries when the separate forecast fails", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-17T02:00:00Z"));
+    const backend = makeBackendFake();
+    const { forecastService } = configureAttendanceServices(backend);
+    const loadForecast = vi
+      .spyOn(forecastService, "loadForecast")
+      .mockResolvedValue(true);
+    const store = useAttendanceStore();
+    store.state.dashboardStatus = "ready";
+    store.state.today = "2026-11-17";
+    store.state.workStart = "2026-01-01";
+    store.state.exceptions = [];
+    store.state.todayEntries = [];
+    store.state.forecastStatus = "error";
+    const wrapper = await mountDashboard(false);
+
+    expect(wrapper.get(`button`).attributes("disabled")).toBeUndefined();
+    expect(wrapper.text()).toContain(t("loadFailed"));
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === t("retry"))!
+      .trigger("click");
+    expect(loadForecast).toHaveBeenCalledTimes(1);
+  });
+  it("reloads the forecast after quick check-in finishes", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-17T02:00:00Z"));
+    const backend = makeBackendFake();
+    const { service, forecastService } = configureAttendanceServices(backend);
+    const events: string[] = [];
+    let finishCheckIn!: () => void;
+    const pendingCheckIn = new Promise<void>((resolve) => {
+      finishCheckIn = resolve;
+    });
+    vi.spyOn(service, "quickCheckIn").mockImplementation(async () => {
+      events.push("check-in started");
+      await pendingCheckIn;
+      events.push("check-in finished");
+      return true;
+    });
+    vi.spyOn(forecastService, "loadForecast").mockImplementation(async () => {
+      events.push("forecast loaded");
+      return true;
+    });
+    const store = useAttendanceStore();
+    store.state.dashboardStatus = "ready";
+    store.state.today = "2026-11-17";
+    store.state.workStart = "2026-01-01";
+    store.state.exceptions = [];
+    store.state.todayEntries = [];
+    const wrapper = await mountDashboard(false);
+
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === t("checkIn"))!
+      .trigger("click");
+    await flushPromises();
+    expect(events).toEqual(["check-in started"]);
+
+    finishCheckIn();
+    await flushPromises();
+    expect(events).toEqual([
+      "check-in started",
+      "check-in finished",
+      "forecast loaded",
+    ]);
+  });
   it("opens navigation for detail routes and supports collapse and links", async () => {
     const router = createRouter({
       history: createMemoryHistory(),
@@ -202,6 +331,11 @@ describe("AttendanceComponents", () => {
         {
           path: "/pto",
           name: "attendance.ledger",
+          component: { template: "<div />" },
+        },
+        {
+          path: "/forecast",
+          name: "attendance.pto-forecast",
           component: { template: "<div />" },
         },
         {
@@ -229,10 +363,10 @@ describe("AttendanceComponents", () => {
     await wrapper.get("[aria-expanded]").trigger("click");
     await wrapper
       .findAll("button")
-      .find((b) => b.text() === t("ledger"))!
+      .find((b) => b.text() === t("ptoForecast"))!
       .trigger("click");
     await flushPromises();
-    expect(router.currentRoute.value.name).toBe("attendance.ledger");
+    expect(router.currentRoute.value.name).toBe("attendance.pto-forecast");
     expect(wrapper.emitted("navigate")).toHaveLength(1);
   });
 });
@@ -242,35 +376,31 @@ describe("AttendanceDashboard lifecycle", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-17T16:59:50Z"));
     const backend = makeBackendFake();
-    const service = new AttendanceService(
-      backend.port,
-      makeToast().service,
-      display,
-      forms,
-      makeModal().service,
-    );
-    dependencies.service = service;
-    dependencies.service!.resetSession("owner");
+    const { service, forecastService } = configureAttendanceServices(backend);
     const store = useAttendanceStore();
     store.state.today = "2026-11-17";
     const load = vi.spyOn(service, "loadDashboard").mockResolvedValue(true);
-    const wrapper = mount(AttendanceDashboard, {
-      ...appMountOptions(),
-      props: { active: true },
-    });
+    const loadForecast = vi
+      .spyOn(forecastService, "loadForecast")
+      .mockResolvedValue(true);
+    const wrapper = await mountDashboard(true);
     expect(load).toHaveBeenCalledTimes(1);
+    expect(loadForecast).toHaveBeenCalledTimes(1);
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
       value: "visible",
     });
     document.dispatchEvent(new window.Event("visibilitychange"));
     expect(load).toHaveBeenCalledTimes(2);
+    expect(loadForecast).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(30_000);
     expect(load).toHaveBeenCalledTimes(3);
+    expect(loadForecast).toHaveBeenCalledTimes(3);
     await wrapper.setProps({ active: false });
     document.dispatchEvent(new window.Event("visibilitychange"));
     await vi.advanceTimersByTimeAsync(30_000);
     expect(load).toHaveBeenCalledTimes(3);
+    expect(loadForecast).toHaveBeenCalledTimes(3);
     wrapper.unmount();
     expect(vi.getTimerCount()).toBe(0);
     Reflect.deleteProperty(document, "visibilityState");

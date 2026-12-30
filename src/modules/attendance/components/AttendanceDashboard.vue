@@ -2,6 +2,7 @@
 import {
   useAttendanceService,
   useAttendancePresentationService,
+  useAttendanceForecastService,
 } from "../AttendanceServiceContainer";
 import { computed, onUnmounted, watch } from "vue";
 
@@ -15,11 +16,13 @@ import {
 } from "@/libs/ui";
 import { useAttendanceStore } from "../AttendanceStore";
 import AttendanceBankSummary from "./AttendanceBankSummary.vue";
+import AttendanceForecastCard from "./AttendanceForecastCard.vue";
 import { t } from "../locales";
 const display = useAttendancePresentationService();
 const props = defineProps<{ active: boolean }>();
 const store = useAttendanceStore();
 const service = useAttendanceService();
+const forecastService = useAttendanceForecastService();
 const status = computed(() =>
   display.status(
     store.state.today,
@@ -48,8 +51,14 @@ function refresh() {
     store.state.owner &&
     !store.state.saving &&
     store.state.dashboardStatus !== "loading"
-  )
+  ) {
     void service.loadDashboard();
+    void forecastService.loadForecast();
+  }
+}
+async function checkIn(): Promise<void> {
+  await service.quickCheckIn();
+  void forecastService.loadForecast();
 }
 function visible() {
   if (document.visibilityState === "visible") refresh();
@@ -128,7 +137,7 @@ watch(() => store.state.owner, refresh);
               !status.enabled ||
               store.state.saving
             "
-            @click="service.quickCheckIn()"
+            @click="checkIn"
             >{{ store.state.saving ? t("saving") : t("checkIn") }}</HButton
           >
           <HButton
@@ -147,5 +156,6 @@ watch(() => store.state.owner, refresh);
       :bank="store.state.bank"
       center-on-mobile
     />
+    <AttendanceForecastCard class="w-full md:col-span-3" />
   </section>
 </template>

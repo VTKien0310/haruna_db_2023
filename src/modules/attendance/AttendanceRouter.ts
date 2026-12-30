@@ -2,6 +2,7 @@ import type { RouteRecordRaw } from "vue-router";
 import { ensureWorkdayExceptionAccess } from "./AttendanceGuards";
 export enum AttendanceRouteName {
   LEDGER = "attendance.ledger",
+  FORECAST = "attendance.pto-forecast",
   CREATE = "attendance.create",
   ENTRIES = "attendance.entries",
   DETAIL = "attendance.detail",
@@ -14,6 +15,11 @@ const routes: RouteRecordRaw[] = [
     path: "/attendance/pto",
     name: AttendanceRouteName.LEDGER,
     component: () => import("./pages/AttendanceLedgerPage.vue"),
+  },
+  {
+    path: "/attendance/pto/forecast",
+    name: AttendanceRouteName.FORECAST,
+    component: () => import("./pages/AttendanceForecastPage.vue"),
   },
   {
     path: "/attendance/create",
