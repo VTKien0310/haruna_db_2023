@@ -71,6 +71,11 @@ async function setup(path: string) {
         component: { template: "<div />" },
       },
       {
+        path: "/forecast",
+        name: "attendance.pto-forecast",
+        component: { template: "<div />" },
+      },
+      {
         path: "/entries",
         name: "attendance.entries",
         component: { template: "<div />" },
@@ -113,6 +118,12 @@ describe("AttendancePages", () => {
     expect(wrapper.text()).toContain("2026-11");
     expect(wrapper.text()).toContain("Net change");
     expect(wrapper.text()).toContain("−0d 0h 50m");
+    await wrapper
+      .findAll("button")
+      .find((button) => button.text() === t("ptoForecast"))!
+      .trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("attendance.pto-forecast");
     await wrapper
       .findAll("button")
       .find((b) => b.text() === t("details"))!

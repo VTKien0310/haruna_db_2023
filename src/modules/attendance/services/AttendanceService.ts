@@ -56,12 +56,18 @@ export class AttendanceService {
         missed: 0,
         workdayExceptions: 0,
         calendarEntries: 0,
+        forecast: 0,
+        savings: 0,
       },
       today: "",
       todayEntries: [],
       exceptions: [],
       workStart: "",
       bank: null,
+      forecast: null,
+      forecastStatus: "idle",
+      savingsForecast: null,
+      savingsStatus: "idle",
       dashboardStatus: "idle",
       banks: [],
       year: "",
@@ -211,6 +217,8 @@ export class AttendanceService {
       "missed",
       "workdayExceptions",
       "calendarEntries",
+      "forecast",
+      "savings",
     ] as const)
       s.requests[key]++;
     s.dashboardStatus = "idle";
@@ -219,6 +227,10 @@ export class AttendanceService {
     s.detailStatus = "idle";
     s.missedStatus = "idle";
     s.workdayExceptionsStatus = "idle";
+    s.forecast = null;
+    s.forecastStatus = "idle";
+    s.savingsForecast = null;
+    s.savingsStatus = "idle";
     s.calendarEntries = [];
     s.calendarEntriesStatus = "idle";
   }

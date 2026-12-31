@@ -5,6 +5,7 @@ import {
 } from "../AttendanceServiceContainer";
 import { computed, ref, watch } from "vue";
 import { IonPage, onIonViewDidEnter } from "@ionic/vue";
+import { useRouter } from "vue-router";
 import {
   HButton,
   HSelect,
@@ -14,12 +15,14 @@ import {
   HProgressBar,
 } from "@/libs/ui";
 import { useAttendanceStore } from "../AttendanceStore";
+import { AttendanceRouteName } from "../AttendanceRouter";
 import AttendanceBankSummary from "../components/AttendanceBankSummary.vue";
 import AttendanceTransactions from "../components/AttendanceTransactions.vue";
 import { t } from "../locales";
 const display = useAttendancePresentationService();
 const store = useAttendanceStore(),
   service = useAttendanceService();
+const router = useRouter();
 const order = ref("desc");
 const groups = computed(() =>
   display.groups(store.state.transactions, order.value === "asc"),
@@ -40,6 +43,12 @@ watch(() => store.state.owner, load);
       class="mx-auto flex h-full w-full max-w-5xl flex-col gap-4 overflow-y-auto p-4"
     >
       <h1 class="text-headline-medium">{{ t("ledger") }}</h1>
+      <HButton
+        variant="text"
+        @click="router.push({ name: AttendanceRouteName.FORECAST })"
+      >
+        {{ t("ptoForecast") }}
+      </HButton>
       <HProgressBar
         v-if="store.state.ledgerStatus === 'loading'"
         indeterminate

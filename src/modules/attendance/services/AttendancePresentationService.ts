@@ -137,6 +137,22 @@ export class AttendancePresentationService {
     const n = Math.abs(value);
     return `${value < 0 ? "−" : ""}${Math.floor(n / 480)}d ${Math.floor((n % 480) / 60)}h ${n % 60}m`;
   }
+  usageRate(value: number, rounding: "down" | "nearest"): string {
+    if (!Number.isFinite(value)) return "—";
+    const sign = value < 0 ? "−" : "";
+    const absolute = Math.abs(value);
+    if (absolute < 60) {
+      const rounded =
+        rounding === "down"
+          ? Math.floor(absolute * 10) / 10
+          : Math.round(absolute * 10) / 10;
+      if (absolute > 0 && rounded === 0) return `${sign}<0.1m`;
+      return `${sign}${rounded.toFixed(1)}m`;
+    }
+    const rounded =
+      rounding === "down" ? Math.floor(absolute) : Math.round(absolute);
+    return this.minutes(value < 0 ? -rounded : rounded);
+  }
   clockMinutes(value: string) {
     const [h, m] = value.split(":").map(Number);
     return h * 60 + m;

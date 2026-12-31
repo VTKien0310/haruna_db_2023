@@ -105,6 +105,14 @@ describe("AttendancePresentationService", () => {
     expect(display.minutes(-60)).toBe("−0d 1h 0m");
     expect(display.minutes(null)).toBe("—");
   });
+  it("rounds usage rates without hiding small positive amounts", () => {
+    expect(display.usageRate(14.79, "down")).toBe("14.7m");
+    expect(display.usageRate(14.79, "nearest")).toBe("14.8m");
+    expect(display.usageRate(0.6, "down")).toBe("0.6m");
+    expect(display.usageRate(0.04, "down")).toBe("<0.1m");
+    expect(display.usageRate(541.9, "down")).toBe("1d 1h 1m");
+    expect(display.usageRate(541.5, "nearest")).toBe("1d 1h 2m");
+  });
 });
 describe("AttendancePresentationService workday calendar", () => {
   it("provides supported years and stable month and weekday labels", () => {
@@ -209,6 +217,17 @@ describe("AttendancePresentationService workday calendar", () => {
   });
 });
 describe("AttendanceFormService", () => {
+  it("accepts zero and half-day targets within the remaining balance", () => {
+    expect(forms.validatePtoTarget("0", 1680)).toBe("");
+    expect(forms.validatePtoTarget("3.5", 1680)).toBe("");
+    expect(forms.ptoTargetMinutes("3.5")).toBe(1680);
+  });
+  it("rejects blank, negative, fractional-step, and above-balance targets", () => {
+    expect(forms.validatePtoTarget("", 1680)).toBe(t("ptoTargetRequired"));
+    expect(forms.validatePtoTarget("-0.5", 1680)).toBe(t("ptoTargetInvalid"));
+    expect(forms.validatePtoTarget("0.25", 1680)).toBe(t("ptoTargetInvalid"));
+    expect(forms.validatePtoTarget("4", 1680)).toBe(t("ptoTargetAboveBalance"));
+  });
   it("validates ranges, shifts, clock order, and current-year check-ins", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-17T02:00:00Z"));

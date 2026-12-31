@@ -5,6 +5,37 @@ export type PtoBank = Row<"pto_banks">;
 export type PtoTransaction = Row<"pto_transactions">;
 export type WorkdayException = Row<"workday_exceptions">;
 
+export interface PtoUsageRate {
+  per_workday: number;
+  per_week: number;
+  per_month: number;
+}
+
+interface PtoForecastBase {
+  year: number;
+  as_of: string;
+  window_start: string;
+  elapsed_workdays: number;
+  remaining_workdays: number;
+  total_budget: number;
+  used: number;
+  remaining_balance: number;
+  average_usage: PtoUsageRate;
+  projected_year_end_balance: number;
+  on_track: 0 | 1;
+  budget_exhausted: 0 | 1;
+}
+
+export interface PtoUsageForecast extends PtoForecastBase {
+  recommended_usage: PtoUsageRate | null;
+}
+
+export interface PtoSavingsForecast extends PtoForecastBase {
+  target_balance: number;
+  target_reachable: 0 | 1;
+  recommended_usage: PtoUsageRate;
+}
+
 export enum WorkdayExceptionType {
   WORKDAY = 0,
   HOLIDAY = 1,
